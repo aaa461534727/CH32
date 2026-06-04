@@ -1,0 +1,111 @@
+/*
+ * Copyright (c) 2022, sakumisu
+ * Copyright (c) 2021, WCH
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+#ifndef _USB_CH32_USBHS_REG_H
+#define _USB_CH32_USBHS_REG_H
+
+#include <stdint.h>
+#include "ch32v30x.h"
+
+/* Defines for COMPATIBILITY with legacy code (if needed) */
+typedef USBHSH_TypeDef USBHS_TypeDef;
+
+/* Hardware Macros from ch32v30x_usb.h */
+
+// USB CONTROL
+#define USBHS_UC_HOST_MODE 0x80
+#define USBHS_UC_SPEED_TYPE 0x60
+#define USBHS_UC_SPEED_LOW 0x40
+#define USBHS_UC_SPEED_FULL 0x00
+#define USBHS_UC_SPEED_HIGH 0x20
+#define USBHS_UC_DEV_PU_EN 0x10
+#define USBHS_UC_INT_BUSY 0x08
+#define USBHS_UC_RESET_SIE 0x04
+#define USBHS_UC_CLR_ALL 0x02
+#define USBHS_UC_DMA_EN 0x01
+
+// USB HOST_CTRL
+#define USBHS_UH_SOF_EN 0x80
+#define USBHS_UH_SOF_FREE 0x40
+#define USBHS_UH_PHY_SUSPENDM 0x10
+#define USBHS_UH_REMOTE_WKUP 0x08
+#define USBHS_UH_TX_BUS_RESUME 0x04
+#define USBHS_UH_TX_BUS_SUSPEND 0x02
+#define USBHS_UH_TX_BUS_RESET 0x01
+
+// USB INT_EN
+#define USBHS_UIE_DEV_NAK 0x80
+#define USBHS_UIE_ISO_ACT 0x40
+#define USBHS_UIE_SETUP_ACT 0x20
+#define USBHS_UIE_FIFO_OV 0x10
+#define USBHS_UIE_SOF_ACT 0x08
+#define USBHS_UIE_SUSPEND 0x04
+#define USBHS_UIE_TRANSFER 0x02
+#define USBHS_UIE_DETECT 0x01
+#define USBHS_UIE_BUS_RST 0x01
+
+// USB INT_FG
+#define USBHS_UIF_ISO_ACT 0x40
+#define USBHS_UIF_SETUP_ACT 0x20
+#define USBHS_UIF_FIFO_OV 0x10
+#define USBHS_UIF_HST_SOF 0x08
+#define USBHS_UIF_SUSPEND 0x04
+#define USBHS_UIF_TRANSFER 0x02
+#define USBHS_UIF_DETECT 0x01
+#define USBHS_UIF_BUS_RST 0x01
+
+// USB MIS_ST
+#define USBHS_UMS_SOF_PRES 0x80
+#define USBHS_UMS_SOF_ACT 0x40
+#define USBHS_UMS_SIE_FREE 0x20
+#define USBHS_UMS_R_FIFO_RDY 0x10
+#define USBHS_UMS_BUS_RESET 0x08
+#define USBHS_UMS_SUSPEND 0x04
+#define USBHS_UMS_DEV_ATTACH 0x02
+#define USBHS_UMS_SPLIT_CAN 0x01
+
+// HOST_EP_CONFIG
+#define USBHS_UH_EP_TX_EN 0x00000008
+#define USBHS_UH_EP_RX_EN 0x00040000
+
+// HOST_EP_PID
+#define USBHS_UH_TOKEN_MASK 0xF0
+#define USBHS_UH_ENDP_MASK 0x0F
+
+// HOST_RX_CTRL
+#define USBHS_UH_R_DATA_NO 0x40
+#define USBHS_UH_R_TOG_AUTO 0x20
+#define USBHS_UH_R_TOG_MASK 0x18
+#define USBHS_UH_R_TOG_DATA0 0x00
+#define USBHS_UH_R_TOG_DATA1 0x08
+#define USBHS_UH_R_TOG_DATA2 0x10
+#define USBHS_UH_R_TOG_MDATA 0x18
+#define USBHS_UH_R_RES_NO 0x04
+#define USBHS_UH_R_RES_MASK 0x0F // Correct mask for INT_ST lower 4 bits
+#define USBHS_UH_R_RES_ACK 0x02
+#define USBHS_UH_R_RES_NYET 0x03
+#define USBHS_UH_R_RES_NAK 0x0A
+#define USBHS_UH_R_RES_STALL 0x0E
+#define USBHS_UH_R_RES_DATA0 0x0C
+#define USBHS_UH_R_RES_DATA1 0x0D
+#define USBHS_UH_R_TOG_OK 0x40 // UIS_TOG_OK in INT_ST
+
+// HOST_TX_CTRL
+#define USBHS_UH_T_DATA_NO 0x40
+#define USBHS_UH_T_AUTO_TOG 0x20
+#define USBHS_UH_T_TOG_MASK 0x18
+#define USBHS_UH_T_TOG_DATA0 0x00
+#define USBHS_UH_T_TOG_DATA1 0x08
+#define USBHS_UH_T_TOG_DATA2 0x10
+#define USBHS_UH_T_TOG_MDATA 0x18
+#define USBHS_UH_T_RES_NO 0x04
+#define USBHS_UH_T_RES_MASK 0x0F
+#define USBHS_UH_T_RES_ACK 0x02
+#define USBHS_UH_T_RES_NYET 0x03
+#define USBHS_UH_T_RES_NAK 0x0A
+#define USBHS_UH_T_RES_STALL 0x0E
+
+#endif /* _USB_CH32_USBHS_REG_H */

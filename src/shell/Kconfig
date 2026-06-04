@@ -1,0 +1,146 @@
+config TINY_SHELL
+    bool "Enable Tiny Shell"
+    depends on DRIVER_UART
+    default y
+
+if TINY_SHELL
+
+    config SHELL_LOGIN
+        bool "Enable Shell Login (Password)"
+        depends on TINY_SHELL
+        default n
+        select CRYPTO_SHA256
+        help
+            Enables password authentication for the shell.Default is user:admin, pass:admin.
+            Password can be changed via 'passwd' command.
+
+    config SHELL_CMD_MD
+        bool "Enable md command"
+        depends on TINY_SHELL
+        default y
+        help
+            Enable memory dump (md) command.
+
+    config SHELL_CMD_NTP
+        bool "Enable 'ntp' shell command"
+        depends on LWIP_SNTP && TINY_SHELL
+        default n
+        help
+          Enable NTP shell command
+
+    config SHELL_CMD_WGET
+        bool "wget (HTTP/HTTPS Download)"
+        default y
+        help
+          Download files from HTTP/HTTPS servers.
+
+    config SHELL_CMD_WGET_SSL
+        bool "Enable HTTPS support for wget"
+        depends on SHELL_CMD_WGET && LWIP_CORE
+        select MBEDTLS
+        select LWIP_TCP
+        select LWIP_DNS
+        select LWIP_ALTCP
+        default n
+        help
+          Enable SSL/TLS support for wget using MbedTLS.
+
+    config SHELL_CMD_TOP
+        bool "Enable 'top'/'ps' command"
+        default n
+        select FREERTOS_USE_TRACE
+
+    config SHELL_CMD_CPU
+        bool "Enable 'cpu' command"
+        default n
+        select FREERTOS_USE_TRACE
+
+    config SHELL_CMD_FREE
+        bool "Enable 'free' command"
+        default y
+
+    config SHELL_CMD_RTC
+        bool "Enable 'rtc' command"
+        depends on DRIVER_RTC
+        default n
+
+    config SHELL_CMD_I2C
+        bool "Enable 'i2c' command"
+        depends on DRIVER_I2C
+        default n
+
+    config SHELL_CMD_SPI
+        bool "Enable 'spi' command"
+        depends on DRIVER_SPI
+        default n
+
+    config SHELL_CMD_GPIO
+        bool "Enable 'gpio' command"
+        depends on DRIVER_GPIO
+        default n
+
+    config SHELL_CMD_WDT
+        bool "Enable 'wdt' command"
+        depends on DRIVER_WDT || DRIVER_HOST_WDT
+        default n
+
+    config SHELL_CMD_UPTIME
+        bool "Enable 'uptime' command"
+        default y
+
+    config SHELL_CMD_SM3
+        bool "Enable 'sm3' command"
+        depends on CRYPTO_SM3
+        default n
+        help
+          Enable SM3 hash command in shell.
+
+    config SHELL_CMD_CHIP
+        bool "Enable 'chip' command"
+        default y
+        help
+          Enable chip info command.
+
+    config SHELL_CMD_FLASH
+        bool "Enable 'flash' command"
+        default n
+        help
+          Enable flash operations command.
+
+    config SHELL_CMD_IRQ
+        bool "Enable 'irq' command"
+        default n
+
+    config SHELL_CMD_UNAME
+        bool "Enable 'uname' command"
+        default y
+
+    config SHELL_CMD_IPSEC
+        bool "Enable 'ipsec' command"
+        depends on LWIP_IPSEC
+        default y
+        help
+          Enable IPsec command for tunnel interface management,
+          static SA channel create/remove and IKE request operations.
+
+    config SHELL_CMD_PRODUCT
+        bool "Enable 'product' command"
+        depends on PRODUCT_CONFIG
+        default n
+        help
+            Enable product info management command.
+
+    config SHELL_HISTORY
+        bool "Enable Command History"
+        default n
+        help
+          Enable command history (Up/Down arrow keys).
+          Uses extra RAM.
+
+    config SHELL_ANSI
+        bool "Enable ANSI Escape Codes"
+        default n
+        help
+          Enable ANSI escape codes for coloring and cursor movement.
+
+endif

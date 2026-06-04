@@ -1,0 +1,96 @@
+menu "Bootloader Features"
+
+config BOOTLOADER_USB_ENABLE
+    bool "Enable USB IAP"
+    default y
+    help
+      Enable USB IAP (HID) support.
+      If disabled, only UART IAP is supported, saving flash space.
+
+config BOOTLOADER_KEY_ENABLE
+    bool "Enable Key Detection"
+    default n
+    help
+      Enable detection of a key press during boot to enter IAP mode.
+
+if BOOTLOADER_KEY_ENABLE
+
+choice
+    prompt "Key Port"
+    default BOOTLOADER_KEY_PORT_B
+    help
+      Select the GPIO port for the key.
+
+config BOOTLOADER_KEY_PORT_A
+    bool "Port A"
+
+config BOOTLOADER_KEY_PORT_B
+    bool "Port B"
+
+config BOOTLOADER_KEY_PORT_C
+    bool "Port C"
+
+config BOOTLOADER_KEY_PORT_D
+    bool "Port D"
+
+endchoice
+
+config BOOTLOADER_KEY_PIN
+    int "Key Pin Number"
+    range 0 15
+    default 0
+    help
+      GPIO Pin number (0-15).
+
+config BOOTLOADER_KEY_ACTIVE_LOW
+    bool "Active Low"
+    default y
+    help
+      If enabled, key is considered pressed when pin is LOW (Ground).
+
+endif # BOOTLOADER_KEY_ENABLE
+
+config BOOTLOADER_LED_ENABLE
+    bool "Enable Status LED"
+    default n
+    help
+      Enable Status LED indication.
+
+if BOOTLOADER_LED_ENABLE
+
+choice
+    prompt "LED Port"
+    default BOOTLOADER_LED_PORT_A
+    help
+      Select the GPIO port for the LED.
+
+config BOOTLOADER_LED_PORT_A
+    bool "Port A"
+
+config BOOTLOADER_LED_PORT_B
+    bool "Port B"
+
+config BOOTLOADER_LED_PORT_C
+    bool "Port C"
+
+config BOOTLOADER_LED_PORT_D
+    bool "Port D"
+
+endchoice
+
+config BOOTLOADER_LED_PIN
+    int "LED Pin Number"
+    range 0 15
+    default 0
+    help
+      GPIO Pin number (0-15).
+
+config BOOTLOADER_LED_ACTIVE_LOW
+    bool "Active Low"
+    default y
+    help
+      If enabled, LED is ON when pin is LOW.
+
+endif # BOOTLOADER_LED_ENABLE
+
+endmenu

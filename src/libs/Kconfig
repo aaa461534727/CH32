@@ -1,0 +1,13 @@
+
+config LIB_COREJSON
+	bool "coreJSON Library"
+	help
+	  Enable coreJSON library.
+
+config LIB_FORZEN_JSON
+	bool "Forzen JSON Library"
+	help
+	  Enable Forzen library.
+
+
+

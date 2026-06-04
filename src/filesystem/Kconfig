@@ -1,0 +1,14 @@
+
+config FILESYSTEM_FATFS
+    bool "Enable FatFs (FAT32/exFAT)"
+    default n
+    depends on DRIVER_SD_CARD
+    help
+      Enable Generic FAT Filesystem Module (FatFs).
+
+config FILESYSTEM_LITTLEFS
+    bool "Enable LittleFS"
+    default n
+    depends on DRIVER_SPI_FLASH
+    help
+      Enable LittleFS high-integrity filesystem.

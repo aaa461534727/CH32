@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_config">串口设置</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+        function init() {
+            document.getElementById('m_ser').className = 'act';
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () { ws.send(JSON.stringify({ cmd: 'get_uart_config' })); };
+            ws.onmessage = function (e) {
+                try {
+                    var d = JSON.parse(e.data);
+                    if (d.type == 'uart_config') {
+                        if (d.port) document.getElementById('port').value = d.port;
+                        if (d.baud) document.getElementById('baud').value = d.baud;
+                        if (d.databits) document.getElementById('databits').value = d.databits;
+                        if (d.parity !== undefined) document.getElementById('parity').value = d.parity;
+                        if (d.stopbits) document.getElementById('stopbits').value = d.stopbits;
+                    } else if (d.type == 'ok') {
+                        hideModal();
+                        showModal(t('save_success'), false, true); // UART change might not need full reboot immediately if applied dynamically? Assuming it's config save, so just Continue. Actually UART often needs reset or reload. Let's provide both just in case, or just continue. 
+                        // Wait, previous patterns for network suggested reboot. Serial might strictly require it. Let's offer both.
+                        // Actually, I'll default to Continue. If user feels like rebooting they can go to system.
+                        // Better yet, just show "Save Success" and Continue.
+                    }
+                } catch (e) { }
+            };
+            applyLang();
+            document.title = t('title_config');
+        }
+
+        function saveConfig() {
+            var port = document.getElementById('port').value;
+            var baud = document.getElementById('baud').value;
+            var databits = document.getElementById('databits').value;
+            var parity = document.getElementById('parity').value;
+            var stopbits = document.getElementById('stopbits').value;
+
+            showLoading(t('save') + '...');
+
+            ws.send(JSON.stringify({
+                cmd: 'set_uart_config',
+                port: parseInt(port),
+                baud: parseInt(baud),
+                databits: parseInt(databits),
+                parity: parseInt(parity),
+                stopbits: parseInt(stopbits)
+            }));
+            return false;
+        }
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="uart_config">UART配置</legend>
+                <form onsubmit="return saveConfig()">
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="uart_port">串口端口</td>
+                            <td class='val'>
+                                <select id='port' name='port'>
+                                    <option value='1'>UART1</option>
+                                    <option value='2' selected>UART2</option>
+                                    <option value='3'>UART3</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="baud_rate">波特率</td>
+                            <td class='val'>
+                                <select id='baud' name='baud'>
+                                    <option value='9600'>9600</option>
+                                    <option value='19200'>19200</option>
+                                    <option value='38400'>38400</option>
+                                    <option value='57600'>57600</option>
+                                    <option value='115200' selected>115200</option>
+                                    <option value='230400'>230400</option>
+                                    <option value='460800'>460800</option>
+                                    <option value='921600'>921600</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="data_bits">数据位</td>
+                            <td class='val'>
+                                <select id='databits' name='databits'>
+                                    <option value='7'>7</option>
+                                    <option value='8' selected>8</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="parity">校验位</td>
+                            <td class='val'>
+                                <select id='parity' name='parity'>
+                                    <option value='0' selected>无</option>
+                                    <option value='1'>奇校验</option>
+                                    <option value='2'>偶校验</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="stop_bits">停止位</td>
+                            <td class='val'>
+                                <select id='stopbits' name='stopbits'>
+                                    <option value='1' selected>1</option>
+                                    <option value='2'>2</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="flow_control">流控</td>
+                            <td class='val'>
+                                <label><input type='checkbox' name='rtscts'>RTS/CTS</label>
+                                <label><input type='checkbox' name='xonxoff'>XON/XOFF</label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="action">操作</td>
+                            <td class='val'><button type='submit' data-i18n="save_config">保存配置</button></td>
+                        </tr>
+                    </table>
+                </form>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="login_title">OrayOS Login</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/i18n.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            font-family: var(--font-family);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 50px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-header {
+            margin-bottom: 35px;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 14px;
+            background: #f8f9fa;
+            text-align: center;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-switch {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .lang-option {
+            cursor: pointer;
+            color: #adb5bd;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .lang-option:hover {
+            color: var(--text-color);
+        }
+
+        .lang-option.active {
+            color: var(--primary-color);
+            background: rgba(0, 123, 255, 0.05);
+            font-weight: 600;
+        }
+
+        .msg {
+            min-height: 20px;
+            font-size: 13px;
+            margin-top: 15px;
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .msg.success {
+            color: #28a745;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #909aa5;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+    <script>
+        var ws;
+        function init() {
+            // Auto connect
+            connect();
+            applyLang();
+            updateLangUI();
+        }
+
+        function connect() {
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onmessage = function (e) {
+                var d = JSON.parse(e.data);
+                var m = document.getElementById('msg');
+                if (d.type == 'login_ok') {
+                    m.textContent = t('login_success');
+                    m.className = 'msg success';
+                    setTimeout(function () { location.href = '/index.html'; }, 800);
+                } else if (d.type == 'login_fail') {
+                    m.textContent = t('login_failed');
+                    shakeCard();
+                }
+            };
+            ws.onclose = function () {
+                setTimeout(connect, 3000); // Auto reconnect
+            };
+        }
+
+        function login() {
+            var u = document.getElementById('u').value;
+            var p = document.getElementById('p').value;
+            var m = document.getElementById('msg');
+
+            if (!u || !p) {
+                m.textContent = t('error');
+                shakeCard();
+                return false;
+            }
+
+            m.textContent = t('logging_in');
+            m.className = 'msg';
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ cmd: 'login', user: u, pass: p }));
+            } else {
+                m.textContent = "Connecting...";
+                connect();
+            }
+            return false;
+        }
+
+        function setLangUI(lang) {
+            setLang(lang);
+            updateLangUI();
+        }
+
+        function updateLangUI() {
+            var curr = localStorage.getItem('lang') || 'zh';
+            document.querySelectorAll('.lang-option').forEach(el => {
+                el.classList.remove('active');
+                if (el.dataset.lang === curr) el.classList.add('active');
+            });
+        }
+
+        function shakeCard() {
+            var card = document.querySelector('.login-card');
+            card.animate([
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-6px)' },
+                { transform: 'translateX(6px)' },
+                { transform: 'translateX(0)' }
+            ], { duration: 400, easing: 'ease-in-out' });
+        }
+
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class="main-content">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>OrayOS-Tiny</h2>
+            </div>
+
+            <form onsubmit="return login()">
+                <div class="form-group">
+                    <label data-i18n="user_label">Username</label>
+                    <input type="text" id="u" placeholder="admin" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="pass_label">Password</label>
+                    <input type="password" id="p" placeholder="••••••">
+                </div>
+
+                <button type="submit" class="login-btn" data-i18n="login_btn">Login</button>
+
+                <div id="msg" class="msg"></div>
+            </form>
+
+            <div class="lang-switch">
+                <span class="lang-option" data-lang="zh" onclick="setLangUI('zh')">中文</span>
+                <span class="lang-option" data-lang="en" onclick="setLangUI('en')">English</span>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        © 2026 上海贝锐信息科技股份有限公司
+    </div>
+</body>
+
+</html>

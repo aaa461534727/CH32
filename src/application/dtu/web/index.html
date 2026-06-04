@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_dashboard">DTU 仪表板</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+
+        function updateHeap(heapFree, heapTotal) {
+            if (!heapTotal) {
+                document.getElementById('heap').innerHTML = '--';
+                return;
+            }
+            var used = heapTotal - heapFree;
+            var pct = Math.round(used * 100 / heapTotal);
+            document.getElementById('heap').innerHTML =
+                (used / 1024).toFixed(1) + 'KB / ' +
+                (heapTotal / 1024).toFixed(1) + 'KB (' + pct + '%)';
+        }
+
+        function applyStatusPayload(d) {
+            checkFeatures(d);
+            if (d.model !== undefined) document.getElementById('model').innerHTML = d.model;
+            if (d.sn !== undefined) document.getElementById('sn').innerHTML = d.sn;
+            if (d.ver !== undefined) document.getElementById('ver').innerHTML = d.ver;
+            if (d.fw_ver !== undefined) document.getElementById('fw').innerHTML = d.fw_ver;
+            if (d.os_name !== undefined) document.getElementById('os').innerHTML = d.os_name;
+            if (d.git_ver !== undefined) document.getElementById('git').innerHTML = d.git_ver;
+            if (d.mac !== undefined) document.getElementById('eth_mac').innerHTML = d.mac;
+            if (d.ip !== undefined) document.getElementById('eth_ip').innerHTML = d.ip;
+            if (d.link !== undefined) document.getElementById('eth_link').innerHTML = t(d.link);
+            if (d.speed !== undefined) document.getElementById('eth_speed').innerHTML = d.speed || '--';
+            if (d.duplex !== undefined) document.getElementById('eth_duplex').innerHTML = t(d.duplex);
+            if (d.time !== undefined) document.getElementById('rtc').innerHTML = d.time;
+            if (d.baud !== undefined) document.getElementById('baud').innerHTML = d.baud;
+            if (d.temp !== undefined) document.getElementById('temp').innerHTML = d.temp + ' °C';
+            if (d.vref !== undefined) document.getElementById('vref').innerHTML = d.vref + ' V';
+            if (d.mcu !== undefined) document.getElementById('mcu').innerHTML = d.mcu;
+            if (d.heap_free !== undefined && d.heap_total !== undefined) {
+                updateHeap(d.heap_free, d.heap_total);
+            }
+        }
+
+        function requestDashboardChunks() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            ws.send(JSON.stringify({ cmd: 'get_dev_info' }));
+            ws.send(JSON.stringify({ cmd: 'get_fw_info' }));
+            ws.send(JSON.stringify({ cmd: 'get_net_info' }));
+            ws.send(JSON.stringify({ cmd: 'get_lte_info' }));
+            ws.send(JSON.stringify({ cmd: 'get_sys_info' }));
+        }
+
+        function connect() {
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                requestDashboardChunks();
+                setInterval(requestDashboardChunks, 10000);
+            };
+
+            ws.onmessage = function (e) {
+                var d = JSON.parse(e.data);
+                if (d.type === 'status') {
+                    applyStatusPayload(d);
+                } else if (d.type === 'dev_info') {
+                    checkFeatures(d);
+                    document.getElementById('model').innerHTML = d.model || '--';
+                    document.getElementById('sn').innerHTML = d.sn || '--';
+                    document.getElementById('ver').innerHTML = d.ver || '--';
+                    document.getElementById('mcu').innerHTML = d.mcu || '--';
+                } else if (d.type === 'fw_info') {
+                    document.getElementById('fw').innerHTML = d.fw_ver || '--';
+                    document.getElementById('os').innerHTML = d.os_name || '--';
+                    document.getElementById('git').innerHTML = d.git_ver || '--';
+                } else if (d.type === 'net_info') {
+                    document.getElementById('eth_mac').innerHTML = d.eth_mac || d.mac || '--';
+                    document.getElementById('eth_ip').innerHTML = d.eth_ip || d.ip || '--';
+                    document.getElementById('eth_link').innerHTML = t(d.eth_link || d.link || 'disconnected');
+                    document.getElementById('eth_speed').innerHTML = d.eth_speed || d.speed || '--';
+                    document.getElementById('eth_duplex').innerHTML = t(d.eth_duplex || d.duplex || 'half');
+                } else if (d.type === 'lte_info') {
+                    document.getElementById('lte_module').innerHTML = d.lte_module || '--';
+                    document.getElementById('lte_sn').innerHTML = d.lte_sn || '--';
+                    document.getElementById('lte_status').innerHTML = t(d.lte_status || 'disconnected');
+                    document.getElementById('lte_sim').innerHTML = t(d.lte_sim || '--');
+                    document.getElementById('lte_iccid').innerHTML = d.lte_iccid || '--';
+                    document.getElementById('lte_imei').innerHTML = d.lte_imei || '--';
+                    document.getElementById('lte_attach').innerHTML = t(d.lte_attach || '--');
+                    document.getElementById('lte_operator').innerHTML = d.lte_operator || '--';
+                    document.getElementById('lte_signal').innerHTML = d.lte_signal || '--';
+                    document.getElementById('lte_network').innerHTML = d.lte_network || '--';
+                    document.getElementById('lte_ip').innerHTML = d.lte_ip || '--';
+                } else if (d.type === 'sys_info') {
+                    checkFeatures(d);
+                    document.getElementById('rtc').innerHTML = d.time || '--';
+                    document.getElementById('baud').innerHTML = d.baud || '--';
+                    document.getElementById('temp').innerHTML =
+                        (d.temp !== undefined ? d.temp : '--') + ' °C';
+                    document.getElementById('vref').innerHTML =
+                        (d.vref !== undefined ? d.vref : '--') + ' V';
+                    updateHeap(d.heap_free, d.heap_total);
+                }
+            };
+
+            document.getElementById('m_st').className = 'act';
+            applyLang();
+            document.title = t('title_dashboard');
+        }
+
+        window.onload = connect;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="device_info">设备信息</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="model">型号</td>
+                        <td class='val' id='model'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="mcu">芯片型号</td>
+                        <td class='val' id='mcu'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="sn">序列号</td>
+                        <td class='val' id='sn'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="version">硬件版本</td>
+                        <td class='val' id='ver'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="fw_info">固件信息</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="os_name">操作系统</td>
+                        <td class='val' id='os'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="fw_version">固件版本</td>
+                        <td class='val' id='fw'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="git_version">Git版本</td>
+                        <td class='val' id='git'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="wired_eth">有线以太网</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="mac">MAC地址</td>
+                        <td class='val' id='eth_mac'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ip">IP地址</td>
+                        <td class='val' id='eth_ip'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="link">连接状态</td>
+                        <td class='val' id='eth_link'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="speed">连接速率</td>
+                        <td class='val' id='eth_speed'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="duplex">双工模式</td>
+                        <td class='val' id='eth_duplex'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="lte4g">4G LTE网络</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="lte_module">LTE模块</td>
+                        <td class='val' id='lte_module'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="lte_sn">模块SN</td>
+                        <td class='val' id='lte_sn'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="link">连接状态</td>
+                        <td class='val' id='lte_status'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="sim_status">SIM状态</td>
+                        <td class='val' id='lte_sim'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="iccid">ICCID</td>
+                        <td class='val' id='lte_iccid'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="imei">IMEI</td>
+                        <td class='val' id='lte_imei'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="attach_status">附着状态</td>
+                        <td class='val' id='lte_attach'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="lte_operator">运营商</td>
+                        <td class='val' id='lte_operator'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="lte_signal">信号强度</td>
+                        <td class='val' id='lte_signal'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="lte_network_type">网络制式</td>
+                        <td class='val' id='lte_network'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ip">IP地址</td>
+                        <td class='val' id='lte_ip'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="serial">串口</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="baud">波特率</td>
+                        <td class='val' id='baud'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="adc">ADC</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="temperature">温度</td>
+                        <td class='val' id='temp'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="vref">参考电压</td>
+                        <td class='val' id='vref'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="system">系统</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="heap_usage">内存使用</td>
+                        <td class='val' id='heap'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="rtc_time">RTC时间</td>
+                        <td class='val' id='rtc'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

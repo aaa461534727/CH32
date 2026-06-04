@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>MQTT Config - OrayOS-Tiny</title>
+    <link rel='stylesheet' href='style.css'>
+    <script src='i18n.js'></script>
+</head>
+<script>
+    // Should apply translations on load, but we rely on i18n.js
+</script>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="mqtt_config">MQTT Config</legend>
+                <form onsubmit="return save()">
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_enable">启用 MQTT:</td>
+                            <td class='val'>
+                                <select id='mqtt_enable'>
+                                    <option value='1' data-i18n="enabled">启用</option>
+                                    <option value='0' data-i18n="disabled">关闭</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_proto">MQTT协议:</td>
+                            <td class='val'>
+                                <select id='mqtt_protocol'>
+                                    <option value='3.1.1'>MQTT-3.1.1</option>
+                                    <option value='3.1'>MQTT-3.1</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_client_id">Client ID:</td>
+                            <td class='val'><input type='text' id='mqtt_client_id' data-i18n-placeholder="optional">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_broker">服务器地址:</td>
+                            <td class='val'><input type='text' id='mqtt_broker'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_port">远程端口号:</td>
+                            <td class='val'><input type='number' id='mqtt_port' value='1883'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_keepalive">Keepalive:</td>
+                            <td class='val'><input type='number' id='mqtt_keepalive' value='60'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_reconnect">重连间隔时间:</td>
+                            <td class='val'><input type='number' value='5' disabled></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_clean">清理会话:</td>
+                            <td class='val'><input type='checkbox' id='mqtt_clean_session' checked></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_auth">连接验证:</td>
+                            <td class='val'><input type='checkbox' id='mqtt_auth_enable' onchange="toggleAuth()"></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_user">用户名:</td>
+                            <td class='val'><input type='text' id='mqtt_user' data-i18n-placeholder="optional"></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_pass">密码:</td>
+                            <td class='val'><input type='password' id='mqtt_pass' data-i18n-placeholder="optional"></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_will_enable">遗言:</td>
+                            <td class='val'><input type='checkbox' id='mqtt_will_enable' onchange="toggleWill()"></td>
+                        </tr>
+                        <tbody id="mqtt_will_section">
+                            <tr>
+                                <td class='key' data-i18n="mqtt_will_topic">Will Topic:</td>
+                                <td class='val'><input type='text' id='mqtt_will_topic'
+                                        data-i18n-placeholder="optional"></td>
+                            </tr>
+                            <tr>
+                                <td class='key' data-i18n="mqtt_will_msg">Will Message:</td>
+                                <td class='val'><input type='text' id='mqtt_will_msg' data-i18n-placeholder="optional">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class='key' data-i18n="mqtt_will_qos">Will QoS:</td>
+                                <td class='val'>
+                                    <select id='mqtt_will_qos'>
+                                        <option value='0'>0</option>
+                                        <option value='1'>1</option>
+                                        <option value='2'>2</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class='key' data-i18n="mqtt_will_retain">Will Retain:</td>
+                                <td class='val'><input type='checkbox' id='mqtt_will_retain'></td>
+                            </tr>
+                        </tbody>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_offline_cache">断网缓存:</td>
+                            <td class='val'>
+                                <select id='mqtt_offline_cache' disabled>
+                                    <option value='1' data-i18n="enabled">启用</option>
+                                    <option value='0' data-i18n="disabled">关闭</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_ssl">SSL加密:</td>
+                            <td class='val'>
+                                <select id='mqtt_tls_enable' onchange="syncTlsFields(true)">
+                                    <option value='0' data-i18n="disabled">关闭</option>
+                                    <option value='1' data-i18n="enabled">开启</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_tls_verify_mode">认证方式:</td>
+                            <td class='val'>
+                                <select id='mqtt_tls_verify'>
+                                    <option value='0' data-i18n="mqtt_tls_no_verify">不认证证书</option>
+                                    <option value='1' data-i18n="mqtt_tls_verify_cert">认证证书</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="mqtt_interval">Status Interval (s):</td>
+                            <td class='val'><input type='number' id='mqtt_interval' value='60'></td>
+                        </tr>
+                        <tr>
+                            <td class='key'></td>
+                            <td class='val'><button type='submit' data-i18n="save">Save</button></td>
+                        </tr>
+                    </table>
+                </form>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.ws = null;
+        function toggleWill() {
+            var en = document.getElementById('mqtt_will_enable').checked;
+            var sec = document.getElementById('mqtt_will_section');
+            if (sec) sec.style.display = en ? 'table-row-group' : 'none';
+        }
+        function toggleAuth() {
+            var en = document.getElementById('mqtt_auth_enable').checked;
+            document.getElementById('mqtt_user').disabled = !en;
+            document.getElementById('mqtt_pass').disabled = !en;
+            if (!en) {
+                document.getElementById('mqtt_user').value = '';
+                document.getElementById('mqtt_pass').value = '';
+            }
+        }
+        function connect() {
+            var el = document.getElementById('m_mqtt');
+            if (el) el.className = 'act';
+            // Use 8080 for WebSocket as per system.html
+            var host = window.location.hostname;
+            window.ws = new WebSocket('ws://' + host + ':8080');
+
+            window.ws.onopen = function () {
+                window.ws.send(JSON.stringify({ cmd: 'get_mqtt_config' }));
+            };
+            window.ws.onmessage = function (event) {
+                try {
+                    var data = JSON.parse(event.data);
+                    if (data.type === 'auth_fail') {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    if (data.cmd === 'get_mqtt_config') {
+                        document.getElementById('mqtt_enable').value = (data.enable == 1) ? '1' : '0';
+                        document.getElementById('mqtt_broker').value = data.broker || '';
+                        document.getElementById('mqtt_port').value = data.port || 1883;
+                        document.getElementById('mqtt_client_id').value = data.client_id || '';
+                        document.getElementById('mqtt_user').value = data.user || '';
+                        document.getElementById('mqtt_pass').value = data.pass || '';
+                        document.getElementById('mqtt_interval').value = data.interval || 60;
+
+                        document.getElementById('mqtt_keepalive').value = data.keepalive || 60;
+                        document.getElementById('mqtt_clean_session').checked = data.clean_session !== 0; // Default 1
+
+                        document.getElementById('mqtt_will_enable').checked = data.will_enable == 1;
+                        document.getElementById('mqtt_will_topic').value = data.will_topic || '';
+                        document.getElementById('mqtt_will_msg').value = data.will_msg || '';
+                        document.getElementById('mqtt_will_qos').value = data.will_qos || 0;
+                        document.getElementById('mqtt_will_retain').checked = data.will_retain == 1;
+                        document.getElementById('mqtt_tls_enable').value = (data.tls_enable == 1) ? '1' : '0';
+                        document.getElementById('mqtt_tls_verify').value = (data.tls_verify != 0) ? '1' : '0';
+                        document.getElementById('mqtt_auth_enable').checked = !!(data.user || data.pass);
+
+                        toggleWill();
+                        toggleAuth();
+                        syncTlsFields(false);
+                        hideModal();
+                    } else if (data.cmd === 'set_mqtt_config') {
+                        hideModal();
+                        if (data.result === 'ok') {
+                            showModal(t('save_success'));
+                        } else {
+                            showModal(t('error'));
+                        }
+                    }
+                } catch (e) { console.error(e); }
+            };
+            window.ws.onclose = function () { setTimeout(connect, 2000); };
+        }
+        function syncTlsFields(autoSet) {
+            var tls = parseInt(document.getElementById('mqtt_tls_enable').value || '0', 10) === 1;
+            var portEl = document.getElementById('mqtt_port');
+            var p = parseInt(portEl.value) || 0;
+            var verifyEl = document.getElementById('mqtt_tls_verify');
+            verifyEl.disabled = !tls;
+            if (!tls) verifyEl.value = '0';
+            if (autoSet === false) return;
+            if (tls && (p === 0 || p === 1883)) portEl.value = 8883;
+            if (!tls && (p === 0 || p === 8883)) portEl.value = 1883;
+        }
+        function save() {
+            syncTlsFields(true);
+            toggleAuth();
+            showLoading(t('save') + '...');
+            window.ws.send(JSON.stringify({
+                cmd: 'set_mqtt_config',
+                enable: parseInt(document.getElementById('mqtt_enable').value || '0', 10),
+                broker: document.getElementById('mqtt_broker').value,
+                port: parseInt(document.getElementById('mqtt_port').value) || 1883,
+                client_id: document.getElementById('mqtt_client_id').value,
+                user: document.getElementById('mqtt_user').value,
+                pass: document.getElementById('mqtt_pass').value,
+                interval: parseInt(document.getElementById('mqtt_interval').value) || 60,
+                keepalive: parseInt(document.getElementById('mqtt_keepalive').value) || 60,
+                clean_session: document.getElementById('mqtt_clean_session').checked ? 1 : 0,
+                will_enable: document.getElementById('mqtt_will_enable').checked ? 1 : 0,
+                will_topic: document.getElementById('mqtt_will_topic').value,
+                will_msg: document.getElementById('mqtt_will_msg').value,
+                will_qos: parseInt(document.getElementById('mqtt_will_qos').value),
+                will_retain: document.getElementById('mqtt_will_retain').checked ? 1 : 0,
+                tls_enable: parseInt(document.getElementById('mqtt_tls_enable').value || '0', 10),
+                tls_verify: parseInt(document.getElementById('mqtt_tls_verify').value || '0', 10)
+            }));
+            return false;
+        }
+        window.onload = function () {
+            applyLang();
+            connect();
+        };
+    </script>
+</body>
+
+</html>

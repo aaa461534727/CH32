@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_gps">GPS 设置</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+        function connect() {
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                ws.send(JSON.stringify({ cmd: 'get_gps_config' }));
+                setInterval(function () {
+                    ws.send(JSON.stringify({ cmd: 'get_gps_info' }));
+                }, 1000);
+            };
+            ws.onmessage = function (e) {
+                var d = JSON.parse(e.data);
+                if (d.type == 'gps_config') {
+                    document.getElementById('gps_enable').checked = d.enable;
+                    document.getElementById('gps_baud').value = d.baud;
+                    toggleEnable();
+                } else if (d.type == 'gps_info') {
+                    document.getElementById('lat').innerHTML = d.lat.toFixed(6);
+                    document.getElementById('lon').innerHTML = d.lon.toFixed(6);
+                    document.getElementById('sats').innerHTML = d.sats + ' (Fix:' + d.fix + ')';
+                    document.getElementById('alt').innerHTML = d.alt.toFixed(1) + ' m';
+                    document.getElementById('time').innerHTML = d.time;
+                    /* Update validity indicator? */
+                } else if (d.cmd == 'set_gps_config') {
+                    showModal(t('save_success'));
+                }
+            };
+            document.getElementById('m_gps').className = 'act';
+            applyLang();
+            document.title = t('title_gps');
+        }
+
+        function toggleEnable() {
+            var en = document.getElementById('gps_enable').checked;
+            document.getElementById('gps_settings').style.display = en ? 'block' : 'none';
+        }
+
+        function save() {
+            if (!ws) return;
+            var payload = {
+                cmd: 'set_gps_config',
+                enable: document.getElementById('gps_enable').checked ? 1 : 0,
+                baud: parseInt(document.getElementById('gps_baud').value)
+            };
+            ws.send(JSON.stringify(payload));
+        }
+
+        window.onload = connect;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="gps_config">GPS 配置</legend>
+                <div class="form-group-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="gps_enable" onchange="toggleEnable()">
+                        <span class="slider round"></span>
+                    </label>
+                    <span data-i18n="gps_enable" class="toggle-label">启用 GPS</span>
+                </div>
+
+                <div id="gps_settings">
+                    <div class="form-group">
+                        <label data-i18n="baud_rate">波特率</label>
+                        <select id="gps_baud">
+                            <option value="4800">4800</option>
+                            <option value="9600">9600</option>
+                            <option value="19200">19200</option>
+                            <option value="38400">38400</option>
+                            <option value="115200">115200</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="save()" data-i18n="save">保存</button>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend data-i18n="gps_status">GPS 状态</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="latitude">纬度</td>
+                        <td class='val' id='lat'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="longitude">经度</td>
+                        <td class='val' id='lon'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="satellites">卫星数</td>
+                        <td class='val' id='sats'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="altitude">海拔</td>
+                        <td class='val' id='alt'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="utc_time">UTC时间</td>
+                        <td class='val' id='time'>--</td>
+                    </tr>
+                </table>
+            </fieldset>
+
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

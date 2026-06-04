@@ -1,0 +1,720 @@
+
+menu "I2C Drivers"
+
+config DRIVER_I2C
+    bool "I2C Driver"
+    default y
+
+if DRIVER_I2C
+
+config ENABLE_I2C_DMA
+    bool "Enable I2C DMA Mode"
+    default n
+    help
+      Enable DMA transfer for I2C communication.
+      Improves performance for large data transfers.
+
+config ENABLE_I2C1
+    bool "Enable I2C1"
+    default y
+
+if ENABLE_I2C1
+choice
+    prompt "I2C1 Mode"
+    default I2C1_MODE_MASTER
+
+config I2C1_MODE_MASTER
+    bool "Master Mode"
+    help
+      Configure I2C1 as master device.
+
+config I2C1_MODE_SLAVE
+    bool "Slave Mode"
+    help
+      Configure I2C1 as slave device.
+
+endchoice
+
+config I2C1_SLAVE_ADDR
+    hex "I2C1 Slave Address"
+    depends on I2C1_MODE_SLAVE
+    default 0x50
+    help
+      7-bit slave address for I2C1 when configured as slave.
+
+endif # ENABLE_I2C1
+
+config ENABLE_I2C2
+    bool "Enable I2C2"
+    default n
+
+if ENABLE_I2C2
+choice
+    prompt "I2C2 Mode"
+    default I2C2_MODE_MASTER
+
+config I2C2_MODE_MASTER
+    bool "Master Mode"
+    help
+      Configure I2C2 as master device.
+
+config I2C2_MODE_SLAVE
+    bool "Slave Mode"
+    help
+      Configure I2C2 as slave device.
+
+endchoice
+
+config I2C2_SLAVE_ADDR
+    hex "I2C2 Slave Address"
+    depends on I2C2_MODE_SLAVE
+    default 0x51
+    help
+      7-bit slave address for I2C2 when configured as slave.
+
+endif # ENABLE_I2C2
+
+endif # DRIVER_I2C
+
+endmenu
+
+menu "SPI Bus Drivers"
+
+config DRIVER_SPI
+    bool "SPI Driver"
+    default y
+
+if DRIVER_SPI
+
+config ENABLE_SPI_DMA
+    bool "Enable SPI DMA Mode"
+    default n
+    help
+      Enable DMA transfer for SPI communication.
+      Improves performance for large data transfers.
+
+config ENABLE_SPI1
+    bool "Enable SPI1"
+    default y
+
+if ENABLE_SPI1
+choice
+    prompt "SPI1 Mode"
+    default SPI1_MODE_MASTER
+
+config SPI1_MODE_MASTER
+    bool "Master Mode"
+    help
+      Configure SPI1 as master device.
+
+config SPI1_MODE_SLAVE
+    bool "Slave Mode"
+    help
+      Configure SPI1 as slave device.
+
+endchoice
+endif # ENABLE_SPI1
+
+config ENABLE_SPI2
+    bool "Enable SPI2"
+    default n
+
+if ENABLE_SPI2
+choice
+    prompt "SPI2 Mode"
+    default SPI2_MODE_MASTER
+
+config SPI2_MODE_MASTER
+    bool "Master Mode"
+    help
+      Configure SPI2 as master device.
+
+config SPI2_MODE_SLAVE
+    bool "Slave Mode"
+    help
+      Configure SPI2 as slave device.
+
+endchoice
+endif # ENABLE_SPI2
+
+config ENABLE_SPI3
+    bool "Enable SPI3"
+    default n
+
+if ENABLE_SPI3
+choice
+    prompt "SPI3 Mode"
+    default SPI3_MODE_MASTER
+
+config SPI3_MODE_MASTER
+    bool "Master Mode"
+    help
+      Configure SPI3 as master device.
+
+config SPI3_MODE_SLAVE
+    bool "Slave Mode"
+    help
+      Configure SPI3 as slave device.
+
+endchoice
+endif # ENABLE_SPI3
+
+endif # DRIVER_SPI
+
+endmenu
+
+menu "Watchdog Drivers"
+
+config DRIVER_WDT
+    bool "Enable Internal Watchdog (IWDG)"
+    default y
+    help
+      Enables the Internal Watchdog Timer (IWDG) driver and task support.
+
+config DRIVER_WDT_ENABLE
+    bool "Enable IWDG at Startup"
+    depends on DRIVER_WDT
+    default n
+    help
+      Automatically initializes and starts the IWDG at system startup with a 5s timeout.
+
+config DRIVER_HOST_WDT
+    bool "Enable Host Watchdog"
+    depends on DRIVER_GPIO
+    default n
+    help
+      Enables the Host Watchdog (GPIO-based) driver and task support.
+
+config DRIVER_HOST_WDT_ENABLE
+    bool "Enable Host WDT at Startup"
+    depends on DRIVER_HOST_WDT
+    default n
+    help
+      Automatically enables the Host Watchdog checking at system startup.
+
+endmenu
+
+menu "Flash & Memory Drivers"
+
+config DRIVER_FLASH
+    bool "Enable Flash Driver"
+    default y
+    help
+      Enables the internal flash api driver.
+
+config DRIVER_SPI_FLASH
+    bool "Enable SPI NOR Flash Driver"
+    default n
+    help
+      Enables the SPI NOR Flash driver on SPI1.
+      Supports SFDP auto-detection for flash capacity.
+      Falls back to W25Q32 defaults if SFDP not supported.
+
+      Hardware connections (SPI1):
+        CS  - Configurable GPIO (default PA4)
+        PA5 - SCK
+        PA6 - MISO
+        PA7 - MOSI
+
+if DRIVER_SPI_FLASH
+
+choice
+    prompt "SPI Flash CS GPIO Port"
+    default SPI_FLASH_CS_PORT_A
+    help
+      Select the GPIO port for SPI Flash chip select pin.
+
+config SPI_FLASH_CS_PORT_A
+    bool "GPIOA"
+
+config SPI_FLASH_CS_PORT_B
+    bool "GPIOB"
+
+config SPI_FLASH_CS_PORT_C
+    bool "GPIOC"
+
+config SPI_FLASH_CS_PORT_D
+    bool "GPIOD"
+
+config SPI_FLASH_CS_PORT_E
+    bool "GPIOE"
+
+endchoice
+
+config SPI_FLASH_CS_PIN
+    int "SPI Flash CS GPIO Pin Number"
+    range 0 15
+    default 4
+    help
+      GPIO pin number for SPI Flash chip select (0-15).
+      Default is PA4.
+
+config SPI_FLASH_CS_ACTIVE_LOW
+    bool "CS Active Low"
+    default y
+    help
+      If enabled, CS is active low (most common).
+      If disabled, CS is active high.
+
+endif # DRIVER_SPI_FLASH
+
+endmenu
+
+menu "GPIO & LED Drivers"
+
+config DRIVER_GPIO
+    bool "Enable GPIO Driver"
+    default y
+    help
+      Enables GPIO initialization and LED/Key support.
+
+config DRIVER_GPIO_LED
+    bool "Enable GPIO-LED Driver"
+    depends on DRIVER_GPIO
+    default y
+    help
+      Enables the generic LED driver framework.
+
+if DRIVER_GPIO_LED
+config DRIVER_LED_GPIO_NUMBER
+    int "GPIO LED Pin Number (0-15)"
+    default 0
+    help
+      GPIO Pin number for the status LED.
+
+choice
+    prompt "GPIO LED Port"
+    default DRIVER_LED_PORT_A
+    depends on DRIVER_GPIO_LED
+
+config DRIVER_LED_PORT_A
+    bool "GPIOA"
+
+config DRIVER_LED_PORT_B
+    bool "GPIOB"
+
+config DRIVER_LED_PORT_C
+    bool "GPIOC"
+
+config DRIVER_LED_PORT_D
+    bool "GPIOD"
+
+config DRIVER_LED_PORT_E
+    bool "GPIOE"
+endchoice
+
+endif
+
+config DRIVER_GPIO_KEY
+    bool "Enable GPIO-Key Driver"
+    depends on DRIVER_GPIO
+    default y
+    help
+      Enables the generic GPIO Key driver framework.
+
+if DRIVER_GPIO_KEY
+    choice
+        prompt "GPIO Key Port"
+        default DRIVER_KEY_PORT_A
+        help
+          Select GPIO Port for the Key.
+
+    config DRIVER_KEY_PORT_A
+        bool "GPIOA"
+
+    config DRIVER_KEY_PORT_B
+        bool "GPIOB"
+
+    config DRIVER_KEY_PORT_C
+        bool "GPIOC"
+
+    config DRIVER_KEY_PORT_D
+        bool "GPIOD"
+
+    config DRIVER_KEY_PORT_E
+        bool "GPIOE"
+    endchoice
+
+    config DRIVER_KEY_GPIO_NUMBER
+        int "GPIO Key Pin Number (0-15)"
+        default 1
+        help
+            GPIO Pin number for the Key.
+
+    config DRIVER_KEY_ACTIVE_LOW
+        bool "Key Active Low"
+        default y
+        help
+            Key is active low (connect to GND).
+
+    config KEY_LONG_PRESS_MS
+        int "Long Press Duration (ms)"
+        default 3000
+        help
+            Duration to trigger long press event (NVRAM Reset).
+endif
+
+endmenu
+
+menu "Serial Drivers"
+
+config DRIVER_UART
+    bool "UART Driver"
+    default y
+
+if DRIVER_UART
+
+config ENABLE_UART_DMA
+    bool "Enable UART DMA Mode"
+    default n
+    help
+      Enable DMA transfer for UART communication.
+      Improves performance for large data transfers.
+
+config ENABLE_UART1
+    bool "Enable UART1"
+    default y
+
+config ENABLE_UART2
+    bool "Enable UART2"
+    default n
+
+config ENABLE_UART3
+    bool "Enable UART3"
+    default n
+
+config ENABLE_UART4
+    bool "Enable UART4"
+    default n
+endif
+
+endmenu
+
+menu "RTC & Timer Drivers"
+
+config DRIVER_RTC
+    bool "Enable RTC Driver"
+    default y
+    help
+      Enables the Real Time Clock (RTC) driver.
+
+config DRIVER_PWM
+    bool "Enable PWM Driver"
+    default n
+    help
+      Enables PWM output support (TIM2 CH2/PA1).
+
+endmenu
+
+menu "Misc Drivers"
+
+config DRIVER_CHIPID
+    bool "Enable ChipID Driver"
+    default y
+    help
+      Enables the Unique Chip ID reading driver.
+
+config DRIVER_ADC
+    bool "Enable ADC Driver"
+    default n
+    help
+      Enables Analog-to-Digital Converter support (Channel 4/PA4).
+
+endmenu
+
+menu "CAN Drivers"
+
+config DRIVER_CAN
+    bool "CAN Driver"
+    default n
+
+if DRIVER_CAN
+config ENABLE_CAN1
+    bool "Enable CAN1 (PA11/PA12)"
+    default n
+    help
+      Enable CAN1 on PA11/PA12. Note: Conflicts with USB.
+endif
+
+endmenu
+
+menu "Network Drivers"
+
+config DRIVER_ETH
+    bool "Ethernet Driver"
+    depends on MCU_HAS_ETHERNET
+    default y
+    help
+      Enable Ethernet MAC driver for CH32V30x series.
+
+if DRIVER_ETH
+
+choice
+    prompt "Ethernet PHY Interface"
+    default ETH_PHY_INTERNAL_10M if CHIP_CH32V208WBU6 || CHIP_CH32V208CBU6 || CHIP_CH32V208RBT6 || CHIP_CH32V208GBU6 || CHIP_CH32V307VCT6 || CHIP_CH32V307RCT6 || CHIP_CH32V307WCU6 || CHIP_CH32V307FBP6
+    default ETH_PHY_INTERNAL_100M if CHIP_CH32V317VCT6 || CHIP_CH32V317WCU6 || CHIP_CH32V317TCU6
+    help
+      Select the Ethernet PHY interface mode.
+
+config ETH_PHY_INTERNAL_10M
+    bool "Internal 10M PHY"
+    depends on (CHIP_CH32V208WBU6 || CHIP_CH32V208CBU6 || CHIP_CH32V208RBT6 || CHIP_CH32V208GBU6 || CHIP_CH32V307VCT6 || CHIP_CH32V307RCT6 || CHIP_CH32V307WCU6 || CHIP_CH32V307FBP6)
+    help
+      Use the internal 10Mbps Ethernet PHY.
+      Available on CH32V208/CH32V307 series.
+
+config ETH_PHY_INTERNAL_100M
+    bool "Internal 100M PHY"
+    depends on (CHIP_CH32V317VCT6 || CHIP_CH32V317WCU6 || CHIP_CH32V317TCU6)
+    help
+      Use the internal 100Mbps Ethernet PHY.
+      Available on CH32V317 series only.
+
+config ETH_PHY_RMII
+    bool "External PHY (RMII)"
+    help
+      Use an external PHY via RMII (Reduced Media Independent Interface).
+      Requires external PHY chip (e.g., LAN8720, DP83848).
+
+config ETH_PHY_MII
+    bool "External PHY (MII)"
+    help
+      Use an external PHY via MII (Media Independent Interface).
+      Requires external PHY chip with full MII interface.
+
+config ETH_PHY_RGMII
+    bool "External PHY (RGMII)"
+    help
+      Use an external PHY via RGMII (Reduced Giga Media Independent Interface).
+      Requires external PHY chip with full RGMII interface.
+
+endchoice
+
+config ETH_CHECKSUM_BY_HARDWARE
+    bool "Hardware Checksum Offload"
+    default n
+    help
+      Enable hardware checksum calculation for IP/TCP/UDP/ICMP.
+      Reduces CPU load but requires hardware support.
+      Disable this if you experience checksum errors.
+
+config ETH_USE_DMA
+    bool "Enable Ethernet DMA"
+    default y
+    help
+      Enable DMA for Ethernet data transfer.
+      Highly recommended for better performance.
+
+config ETH_ZERO_COPY
+    bool "Enable Zero-Copy RX"
+    depends on ETH_USE_DMA
+    default n
+    help
+      Enable Zero-Copy receive path.
+      Instead of copying data from static buffers to LwIP PBUFs,
+      the driver directly uses PBUF payloads for DMA reception.
+      Reduces CPU usage and memory footprint (removes static RX buffers).
+      Requires PBUF_POOL_SIZE to be sufficient (>= ETH_RX_BUF_NUM + Stack overhead).
+
+config ETH_RX_BUF_SIZE
+    int "RX Buffer Size"
+    default 1524
+    help
+      Size of each Ethernet receive buffer in bytes.
+      Should be at least 1518 (max Ethernet frame) + padding.
+
+config ETH_TX_BUF_SIZE
+    int "TX Buffer Size"
+    default 1524
+    help
+      Size of each Ethernet transmit buffer in bytes.
+      Should be at least 1518 (max Ethernet frame) + padding.
+
+config ETH_RX_BUF_NUM
+    int "Number of RX Buffers"
+    default 4
+    range 2 8
+    help
+      Number of receive buffers in the DMA descriptor ring.
+      More buffers can help prevent packet loss under heavy load.
+
+config ETH_TX_BUF_NUM
+    int "Number of TX Buffers"
+    default 4
+    range 2 8
+    help
+      Number of transmit buffers in the DMA descriptor ring.
+
+choice
+    prompt "MAC Address Configuration"
+    default ETH_MAC_USE_CHIP_ID
+    help
+      Select the source for the Ethernet MAC address.
+
+config ETH_MAC_USE_CHIP_ID
+    bool "Generate from Chip ID (UUID)"
+    help
+      Generate a unique MAC address based on the device's 96-bit Unique ID.
+      The OUI will be locally administered.
+
+config ETH_MAC_USE_PRODUCT_INFO
+    bool "Use Product Info"
+    select PRODUCT_CONFIG
+    help
+      Read MAC address from Product Info stored in Flash.
+      If invalid, it may fall back to Chip ID or default.
+
+endchoice
+
+menu "LED Indicator Configuration"
+
+config ETH_LED_ENABLE
+    bool "Enable Ethernet LED Indicators"
+    default y
+    help
+      Enable LED indicators for Ethernet link status and data activity.
+
+if ETH_LED_ENABLE
+
+choice
+    prompt "Link LED GPIO Port"
+    default ETH_LED_LINK_PORT_B
+    help
+      Select the GPIO port for the Link status LED.
+
+config ETH_LED_LINK_PORT_A
+    bool "GPIOA"
+
+config ETH_LED_LINK_PORT_B
+    bool "GPIOB"
+
+config ETH_LED_LINK_PORT_C
+    bool "GPIOC"
+
+config ETH_LED_LINK_PORT_D
+    bool "GPIOD"
+
+config ETH_LED_LINK_PORT_E
+    bool "GPIOE"
+
+endchoice
+
+config ETH_LED_LINK_PIN
+    int "Link LED GPIO Pin"
+    default 8
+    range 0 15
+    help
+      Select the GPIO pin number (0-15) for the Link status LED.
+
+config ETH_LED_LINK_ACTIVE_LOW
+    bool "Link LED Active Low"
+    default y
+    help
+      If enabled, LED is ON when GPIO is LOW (common for most LED circuits).
+      If disabled, LED is ON when GPIO is HIGH.
+
+choice
+    prompt "Data LED GPIO Port"
+    default ETH_LED_DATA_PORT_B
+    help
+      Select the GPIO port for the Data activity LED.
+
+config ETH_LED_DATA_PORT_A
+    bool "GPIOA"
+
+config ETH_LED_DATA_PORT_B
+    bool "GPIOB"
+
+config ETH_LED_DATA_PORT_C
+    bool "GPIOC"
+
+config ETH_LED_DATA_PORT_D
+    bool "GPIOD"
+
+config ETH_LED_DATA_PORT_E
+    bool "GPIOE"
+
+endchoice
+
+config ETH_LED_DATA_PIN
+    int "Data LED GPIO Pin"
+    default 9
+    range 0 15
+    help
+      Select the GPIO pin number (0-15) for the Data activity LED.
+
+config ETH_LED_DATA_ACTIVE_LOW
+    bool "Data LED Active Low"
+    default y
+    help
+      If enabled, LED is ON when GPIO is LOW (common for most LED circuits).
+      If disabled, LED is ON when GPIO is HIGH.
+
+config ETH_LED_DATA_ACTIVE_LOW
+    bool "Data LED Active Low"
+    default y
+    help
+      If enabled, LED is ON when GPIO is LOW (common for most LED circuits).
+      If disabled, LED is ON when GPIO is HIGH.
+
+endif
+
+endmenu
+
+menu "Ethernet Advanced Configuration"
+
+config ETH_PROMISCUOUS_MODE
+    bool "Enable Promiscuous Mode"
+    default n
+    help
+      Enable Promiscuous Mode to receive all packets, including those not addressed to this device.
+      Useful for packet sniffing or bridging.
+      Default is disabled for better performance and security.
+
+endmenu
+
+endif # DRIVER_ETH
+
+endmenu
+
+
+
+menu "SDIO Drivers"
+
+config DRIVER_SDIO
+    bool "Enable SDIO Driver"
+    default n
+    help
+      Enables the SDIO driver for SD Card or WiFi modules.
+      Supports 1-bit and 4-bit modes.
+
+if DRIVER_SDIO
+
+    config SDIO_4BIT_MODE
+        bool "Enable 4-bit Mode"
+        default y
+        help
+          Use 4 data lines for faster transfer.
+          If disabled, 1-bit mode is used.
+
+    config SDIO_DMA_ENABLE
+        bool "Enable DMA for SDIO"
+        default n
+        help
+          Enable DMA transfer for SDIO to reduce CPU load.
+
+endif # DRIVER_SDIO
+
+config DRIVER_SD_CARD
+    bool "Enable SD Card Driver"
+    depends on DRIVER_SDIO
+    default n
+    help
+      Enable SD Card driver using SDIO interface.
+      Required for FatFs on SD Card.
+
+endmenu
+
+menu "USB Drivers"
+source "src/drivers/usb/Kconfig"
+endmenu

@@ -1,0 +1,293 @@
+
+menu "legacy Support"
+
+config CRYPTO_SHA1
+    bool "Enable SHA1 Algorithm"
+    default n
+    help
+      Enable SHA1 Hash Algorithm support.
+      Required for WebSocket handshake.
+
+config CRYPTO_BASE64
+    bool "Enable Base64 Encoding"
+    default n
+    help
+      Enable Base64 encoding support.
+      Required for WebSocket handshake.
+
+config CRYPTO_SHA256
+    bool "Enable SHA256 Algorithm"
+    default n
+    help
+      Enable SHA256 Hash Algorithm support.
+
+config CRYPTO_MD5
+    bool "Enable MD5 Algorithm"
+    default n
+    help
+      Enable MD5 Hash Algorithm support.
+
+config CRYPTO_SM2
+    bool "Enable SM2 Algorithm"
+    default n
+    help
+      Enable SM2 Elliptic Curve Cryptography support.
+
+config CRYPTO_SM3
+    bool "Enable SM3 Algorithm"
+    default n
+    help
+      Enable SM3 Hash Algorithm support.
+
+config CRYPTO_BLAKE2S
+    bool "Enable BLAKE2s Algorithm"
+    default n
+    help
+      Enable BLAKE2s Hash Algorithm support (RFC 7693).
+
+config CRYPTO_CHACHA20
+    bool "Enable ChaCha20 Algorithm"
+    default n
+    help
+      Enable ChaCha20 Stream Cipher support (RFC 7539).
+
+config CRYPTO_POLY1305
+    bool "Enable Poly1305 Algorithm"
+    default n
+    help
+      Enable Poly1305 Message Authentication Code support (RFC 7539).
+
+config CRYPTO_CHACHA20POLY1305
+    bool "Enable ChaCha20-Poly1305 AEAD"
+    default n
+    select CRYPTO_CHACHA20
+    select CRYPTO_POLY1305
+    help
+      Enable ChaCha20-Poly1305 Authenticated Encryption support.
+
+config CRYPTO_X25519
+    bool "Enable X25519 Algorithm"
+    default n
+    help
+      Enable X25519 Elliptic Curve Diffie-Hellman support (RFC 7748).
+
+endmenu
+
+menu "MbedTLS Support"
+
+config MBEDTLS
+    bool "Enable MbedTLS library"
+    default n
+    help
+      Enable MbedTLS 3.x for TLS/SSL and crypto primitives.
+
+if MBEDTLS
+
+choice
+    prompt "MbedTLS Build Profile"
+    default MBEDTLS_BUILD_MINI
+    help
+      Select how many MbedTLS source files are compiled.
+
+config MBEDTLS_BUILD_MINI
+    bool "Mini (HTTPS TLS/SSL minimal)"
+    help
+      Build only the minimum MbedTLS subset required by HTTPS client use
+      cases (for example: wget HTTPS over TLS 1.2).
+
+config MBEDTLS_BUILD_FULL
+    bool "Full (compile all available MbedTLS sources)"
+    help
+      Build all MbedTLS library source files under mbedtls/library.
+      This increases flash usage but keeps maximum feature headroom.
+
+endchoice
+
+if MBEDTLS_BUILD_MINI
+
+choice
+    prompt "MbedTLS Mini Variant"
+    default MBEDTLS_MINI_COMPAT
+    help
+      Select compatibility-vs-size tradeoff for MINI profile.
+
+config MBEDTLS_MINI_COMPAT
+    bool "Mini-Compat (RSA/ECDSA + AES-GCM/CHACHA20)"
+    help
+      Better HTTPS compatibility. Keeps both RSA/ECDSA certificate paths and
+      both AES-GCM and CHACHA20-POLY1305 ciphers.
+
+config MBEDTLS_MINI_ULTRA
+    bool "Mini-Ultra (ECDHE-RSA + AES-128-GCM only)"
+    help
+      Smallest HTTPS client set. Keeps only ECDHE-RSA + AES-128-GCM path.
+      Some HTTPS servers may no longer be reachable.
+
+endchoice
+
+endif
+
+config MBEDTLS_ERROR_C
+    bool
+    default y
+
+config MBEDTLS_ENTROPY_C
+    bool
+    default y
+
+config MBEDTLS_ENTROPY_HARDWARE_ALT
+    bool "Use hardware entropy source"
+    default y
+
+config MBEDTLS_NO_PLATFORM_ENTROPY
+    bool
+    default y
+
+config MBEDTLS_CTR_DRBG_C
+    bool
+    default y
+
+config MBEDTLS_MD_C
+    bool
+    default y
+
+config MBEDTLS_SHA1_C
+    bool
+    default n
+
+config MBEDTLS_SHA256_C
+    bool
+    default y
+
+config MBEDTLS_AES_C
+    bool
+    default y
+
+config MBEDTLS_CIPHER_C
+    bool
+    default y
+
+config MBEDTLS_BASE64_C
+    bool
+    default n
+
+config MBEDTLS_BIGNUM_C
+    bool
+    default y
+
+config MBEDTLS_OID_C
+    bool
+    default y
+
+config MBEDTLS_ASN1_PARSE_C
+    bool
+    default y
+
+config MBEDTLS_PK_C
+    bool
+    default y
+
+config MBEDTLS_PK_PARSE_C
+    bool
+    default y
+
+config MBEDTLS_RSA_C
+    bool
+    default y
+
+config MBEDTLS_ECP_C
+    bool
+    default y
+
+config MBEDTLS_ECDH_C
+    bool
+    default y
+
+config MBEDTLS_ECDSA_C
+    bool
+    default y if MBEDTLS_MINI_COMPAT
+    default n if MBEDTLS_MINI_ULTRA
+    default y if MBEDTLS_BUILD_FULL
+
+config MBEDTLS_X509_USE_C
+    bool
+    default y
+
+config MBEDTLS_X509_CRT_PARSE_C
+    bool
+    default y
+
+config MBEDTLS_PEM_PARSE_C
+    bool
+    default n
+
+config MBEDTLS_SSL_TLS_C
+    bool
+    default y
+
+config MBEDTLS_SSL_CLI_C
+    bool
+    default y
+
+config MBEDTLS_SSL_PROTO_TLS1_2
+    bool
+    default y
+
+config MBEDTLS_SSL_SERVER_NAME_INDICATION
+    bool "Enable TLS SNI"
+    default y
+
+config MBEDTLS_SSL_MAX_FRAGMENT_LENGTH
+    bool
+    default y
+
+config MBEDTLS_SSL_MAX_CONTENT_LEN
+    int "TLS max fragment/content length"
+    default 16384
+    range 1024 16384
+
+config MBEDTLS_KEY_EXCHANGE_RSA_ENABLED
+    bool
+    default n
+
+config MBEDTLS_KEY_EXCHANGE_ECDHE_RSA_ENABLED
+    bool
+    default y
+
+config MBEDTLS_KEY_EXCHANGE_ECDHE_ECDSA_ENABLED
+    bool
+    default y if MBEDTLS_MINI_COMPAT
+    default n if MBEDTLS_MINI_ULTRA
+    default y if MBEDTLS_BUILD_FULL
+
+config MBEDTLS_ECP_DP_SECP256R1_ENABLED
+    bool
+    default y
+
+config MBEDTLS_ECP_DP_SECP384R1_ENABLED
+    bool
+    default n
+
+config MBEDTLS_ECP_DP_CURVE25519_ENABLED
+    bool
+    default n
+
+choice
+    prompt "TLS certificate verification mode"
+    default MBEDTLS_AUTHMODE_OPTIONAL
+
+config MBEDTLS_AUTHMODE_NONE
+    bool "No verification"
+
+config MBEDTLS_AUTHMODE_OPTIONAL
+    bool "Optional verification"
+
+config MBEDTLS_AUTHMODE_REQUIRED
+    bool "Required verification"
+
+endchoice
+
+endif
+
+endmenu
+

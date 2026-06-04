@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Web Terminal</title>
+    <style>
+        body {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: monospace;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-bar {
+            background: #2d2d2d;
+            padding: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .config-bar label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .config-bar select,
+        .config-bar input[type="number"] {
+            background: #1e1e1e;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 4px 6px;
+            font-size: 12px;
+        }
+
+        .config-bar button {
+            background: #4a9eff;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .config-bar button:hover {
+            background: #3a8eef;
+        }
+
+        .config-bar input[type="checkbox"] {
+            margin: 0;
+        }
+
+        #term {
+            flex: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            outline: none;
+            padding: 10px;
+        }
+
+        #status {
+            color: #888;
+            font-size: 12px;
+            padding: 5px 10px;
+            background: #252525;
+        }
+
+        .cursor {
+            background: #00ff00;
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            vertical-align: text-bottom;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .term-footer {
+            text-align: center;
+            padding: 5px;
+            color: #555;
+            font-size: 11px;
+            background: #2d2d2d;
+            border-top: 1px solid #444;
+        }
+    </style>
+</head>
+
+<body>
+    <div class='config-bar'>
+        <label>端口
+            <select id='port'>
+                <option value='1'>UART1</option>
+                <option value='2' selected>UART2</option>
+                <option value='3'>UART3</option>
+            </select>
+        </label>
+        <label>波特率
+            <select id='baud'>
+                <option value='9600'>9600</option>
+                <option value='19200'>19200</option>
+                <option value='38400'>38400</option>
+                <option value='57600'>57600</option>
+                <option value='115200' selected>115200</option>
+                <option value='230400'>230400</option>
+                <option value='460800'>460800</option>
+                <option value='921600'>921600</option>
+            </select>
+        </label>
+        <label>数据位
+            <select id='databits'>
+                <option value='7'>7</option>
+                <option value='8' selected>8</option>
+            </select>
+        </label>
+        <label>校验位
+            <select id='parity'>
+                <option value='0' selected>无</option>
+                <option value='1'>奇</option>
+                <option value='2'>偶</option>
+            </select>
+        </label>
+        <label>停止位
+            <select id='stopbits'>
+                <option value='1' selected>1</option>
+                <option value='2'>2</option>
+            </select>
+        </label>
+        <label><input type='checkbox' id='rtscts'>RTS/CTS</label>
+        <label><input type='checkbox' id='xonxoff'>XON/XOFF</label>
+        <button onclick='applyConfig()'>应用</button>
+        <button onclick='clearTerm()'>清屏</button>
+    </div>
+    <div id='status'>Connecting...</div>
+    <div id='term' tabindex='0'></div>
+    <div class="term-footer">
+        © 2026 上海贝锐信息科技股份有限公司
+    </div>
+    <script>
+        var ws;
+        var term = document.getElementById('term');
+        var stat = document.getElementById('status');
+
+        function connect() {
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.binaryType = 'arraybuffer';
+            ws.onopen = function () {
+                stat.textContent = 'Connected';
+                stat.style.color = '#0f0';
+                loadConfig();
+            };
+            ws.onclose = function () {
+                stat.textContent = 'Disconnected (Retrying...)';
+                stat.style.color = '#f00';
+                setTimeout(connect, 2000);
+            };
+            ws.onmessage = function (e) {
+                if (typeof e.data === 'string') {
+                    try {
+                        var d = JSON.parse(e.data);
+                        if (d.type === 'uart_config') {
+                            document.getElementById('port').value = d.port || 2;
+                            document.getElementById('baud').value = d.baud || 115200;
+                            document.getElementById('databits').value = d.databits || 8;
+                            document.getElementById('parity').value = d.parity || 0;
+                            document.getElementById('stopbits').value = d.stopbits || 1;
+                        }
+                        return;
+                    } catch (ex) { }
+                    if (e.data.startsWith('{')) return;
+                    append(e.data);
+                } else {
+                    var enc = new TextDecoder('utf-8');
+                    append(enc.decode(e.data));
+                }
+            };
+        }
+
+        function loadConfig() {
+            if (ws && ws.readyState === 1) {
+                ws.send(JSON.stringify({ cmd: 'get_uart_config' }));
+            }
+        }
+
+        function applyConfig() {
+            if (ws && ws.readyState === 1) {
+                var cfg = {
+                    cmd: 'set_uart_config',
+                    port: parseInt(document.getElementById('port').value),
+                    baud: parseInt(document.getElementById('baud').value),
+                    databits: parseInt(document.getElementById('databits').value),
+                    parity: parseInt(document.getElementById('parity').value),
+                    stopbits: parseInt(document.getElementById('stopbits').value),
+                    rtscts: document.getElementById('rtscts').checked ? 1 : 0,
+                    xonxoff: document.getElementById('xonxoff').checked ? 1 : 0
+                };
+                ws.send(JSON.stringify(cfg));
+                stat.textContent = 'Config applied';
+                setTimeout(function () { stat.textContent = 'Connected'; }, 1500);
+            }
+        }
+
+        function clearTerm() {
+            term.innerText = '';
+        }
+
+        function append(t) {
+            term.innerText += t;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (!ws || ws.readyState !== 1) return;
+            if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+            var k = e.key;
+            if (k.length === 1) { ws.send(k); }
+            else if (k === 'Enter') { ws.send('\r'); }
+            else if (k === 'Backspace') { ws.send('\x08'); }
+            else if (k === 'Escape') { ws.send('\x1b'); }
+        });
+
+        window.onload = connect;
+    </script>
+</body>
+
+</html>

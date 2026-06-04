@@ -1,0 +1,223 @@
+config DRIVER_USB
+    bool "Enable USB Stack (CherryUSB)"
+    default n
+    help
+      Enable CherryUSB Protocol Stack.
+      CH32V317 has two independent USB controllers:
+        - USBFS (Full Speed,CH32V307 PA11/PA12)
+        - USBHS (High Speed,CH32V307 PB6/PB7, internal PHY)
+      Each controller can be independently configured as Host or Device.
+
+if DRIVER_USB
+
+    comment "--- USBFS Controller (Full Speed) ---"
+
+    config USB_CH32_FS
+        bool "Enable USBFS Controller"
+        default n
+
+    if USB_CH32_FS
+        choice
+            prompt "USBFS Mode"
+            default USB_DC_CH32_FS
+
+            config USB_HC_CH32_FS
+                bool "Host Mode"
+                select USB_HOST
+
+            config USB_DC_CH32_FS
+                bool "Device Mode"
+                select USB_DEVICE
+        endchoice
+    endif
+
+    comment "--- USBHS Controller (High Speed) ---"
+
+    config USB_CH32_HS
+        bool "Enable USBHS Controller"
+        default y
+
+    if USB_CH32_HS
+        choice
+            prompt "USBHS Mode"
+            default USB_HC_CH32_HS
+
+            config USB_HC_CH32_HS
+                bool "Host Mode"
+                select USB_HOST
+
+            config USB_DC_CH32_HS
+                bool "Device Mode"
+                select USB_DEVICE
+        endchoice
+    endif
+
+    config USB_HOST
+        bool
+
+    config USB_DEVICE
+        bool
+
+    if USB_DEVICE
+        menu "Device Classes"
+            config USB_DEVICE_CDC_ACM
+                bool "CDC ACM (Virtual Serial Port)"
+                default n
+
+            config USB_DEVICE_HID
+                bool "HID (Human Interface Device)"
+                default n
+
+            config USB_DEVICE_MSC
+                bool "MSC (Mass Storage Class)"
+                default n
+
+            config USB_DEVICE_RNDIS
+                bool "RNDIS (Remote NDIS)"
+                default n
+                depends on LWIP_CORE
+
+            config USB_DEVICE_ECM
+                bool "CDC ECM (Ethernet Control Model)"
+                default n
+                depends on LWIP_CORE
+
+            config USB_DEVICE_ADB
+                bool "ADB (Android Debug Bridge)"
+                default n
+
+            config USB_DEVICE_AUDIO
+                bool "Audio Class"
+                default n
+
+            config USB_DEVICE_DFU
+                bool "DFU (Device Firmware Upgrade)"
+                default n
+
+            config USB_DEVICE_GAMEPAD
+                bool "Gamepad (HID)"
+                default n
+
+            config USB_DEVICE_VIDEO
+                bool "Video Class"
+                default n
+        endmenu
+    endif
+
+    menu "USB Host Classes"
+        depends on USB_HOST
+
+        config USB_HOST_HUB
+            bool "USB Hub Support"
+            default y
+
+        config USB_HOST_MSC
+            bool "USB Mass Storage Class"
+            default n
+
+        config USB_HOST_HID
+            bool "USB HID Class"
+            default n
+
+        config USB_HOST_CDC_ACM
+            bool "USB CDC ACM Class"
+            default n
+
+        config USB_HOST_RNDIS
+            bool "USB RNDIS Class"
+            default n
+
+        config USB_HOST_CDC_ECM
+            bool "USB CDC ECM Class"
+            default n
+
+        config USB_HOST_CDC_NCM
+            bool "USB CDC NCM Class"
+            default n
+
+        config USB_HOST_AUDIO
+            bool "USB Audio Class"
+            default n
+
+        config USB_HOST_VIDEO
+            bool "USB Video Class"
+            default n
+
+        config USB_HOST_BLUETOOTH
+            bool "USB Bluetooth Class"
+            default n
+
+        config USB_HOST_AOA
+            bool "USB AOA Class"
+            default n
+
+        menuconfig USB_SERIAL
+            bool "USB Serial Converters"
+            default n
+
+        if USB_SERIAL
+            config USB_SERIAL_CH34X
+                bool "WCH CH34x Serial"
+                default n
+
+            config USB_SERIAL_CP210X
+                bool "SiLabs CP210x Serial"
+                default n
+
+            config USB_SERIAL_FTDI
+                bool "FTDI Serial"
+                default n
+
+            config USB_SERIAL_PL2303
+                bool "Prolific PL2303 Serial"
+                default n
+
+            config USB_SERIAL_GSM
+                bool "GSM Modem Serial"
+                default n
+        endif
+
+        menu "USB Vendor Classes"
+            config USB_HOST_ASIX
+                bool "ASIX Ethernet"
+                default n
+
+            config USB_HOST_RTL8152
+                bool "Realtek RTL8152/8153 Ethernet"
+                default n
+
+            config USB_HOST_XBOX
+                bool "Xbox Controller"
+                default n
+        endmenu
+    endmenu
+
+    config USB_DEBUG_PRINT
+        bool "Enable USB Debugging"
+        default n
+
+    choice
+        prompt "USB Debug Level"
+        default USB_DBG_LEVEL_INFO
+        depends on USB_DEBUG_PRINT
+
+        config USB_DBG_LEVEL_ERROR
+            bool "Error"
+
+        config USB_DBG_LEVEL_WARNING
+            bool "Warning"
+
+        config USB_DBG_LEVEL_INFO
+            bool "Info"
+
+        config USB_DBG_LEVEL_LOG
+            bool "Log"
+    endchoice
+
+    config USB_DBG_LEVEL
+        int
+        default 0 if USB_DBG_LEVEL_ERROR
+        default 1 if USB_DBG_LEVEL_WARNING
+        default 2 if USB_DBG_LEVEL_INFO
+        default 3 if USB_DBG_LEVEL_LOG
+endif

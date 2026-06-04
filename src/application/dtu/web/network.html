@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_network">网络设置</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+        function updateCellSectionVisibility(hasDevice) {
+            var sec = document.getElementById('modem_section');
+            var hint = document.getElementById('modem_no_device_hint');
+            if (!sec) return;
+            sec.style.display = hasDevice ? 'block' : 'none';
+            if (hint) hint.style.display = hasDevice ? 'none' : 'block';
+        }
+        function toggleCellCfg() {
+            var autoDial = document.getElementById('modem_auto_dial').value === '1';
+            document.getElementById('modem_sim_slot').disabled = !autoDial;
+            document.getElementById('modem_apn').disabled = !autoDial;
+            document.getElementById('modem_sim_pin').disabled = !autoDial;
+            document.getElementById('modem_work_mode').disabled = !autoDial;
+        }
+        function updateNetPriorityState(lteAvailable) {
+            var sel = document.getElementById('net_priority');
+            var hint = document.getElementById('net_priority_hint');
+            if (!sel) return;
+            if (lteAvailable) {
+                sel.disabled = false;
+                if (hint) hint.style.display = 'none';
+            } else {
+                sel.value = 'eth';
+                sel.disabled = true;
+                if (hint) hint.style.display = 'block';
+            }
+        }
+        function updateDhcpsSectionVisibility(enabled) {
+            var sec = document.getElementById('dhcps_section');
+            var hint = document.getElementById('dhcps_not_supported_hint');
+            if (sec) sec.style.display = enabled ? 'block' : 'none';
+            if (hint) hint.style.display = enabled ? 'none' : 'block';
+        }
+        function toggleDhcpsCfg() {
+            var en = document.getElementById('dhcps_enable').value === '1';
+            document.getElementById('dhcps_start').disabled = !en;
+            document.getElementById('dhcps_end').disabled = !en;
+            document.getElementById('dhcps_lease_min').disabled = !en;
+            document.getElementById('dhcps_use_local_gw').disabled = !en;
+            document.getElementById('dhcps_dns').disabled = !en;
+            toggleDhcpsGatewayMode();
+        }
+        function toggleDhcpsByWanDhcp() {
+            var wanDhcp = document.getElementById('dhcp').checked;
+            var dhcpsEnable = document.getElementById('dhcps_enable');
+            if (!dhcpsEnable) return;
+            if (wanDhcp) {
+                dhcpsEnable.value = '0';
+                dhcpsEnable.disabled = true;
+            } else {
+                dhcpsEnable.disabled = false;
+            }
+            toggleDhcpsCfg();
+        }
+        function toggleDhcpsGatewayMode() {
+            var en = document.getElementById('dhcps_enable').value === '1';
+            var useLocal = document.getElementById('dhcps_use_local_gw').checked;
+            document.getElementById('dhcps_gateway').disabled = !en || useLocal;
+        }
+        function toggleStaticIP() { var d = document.getElementById('dhcp').checked; document.getElementById('ip').disabled = d; document.getElementById('mask').disabled = d; document.getElementById('gw').disabled = d; document.getElementById('dns1').disabled = d; document.getElementById('dns2').disabled = d; document.getElementById('hint').style.display = d ? 'block' : 'none'; toggleDhcpsByWanDhcp(); }
+        function toTrimmed(id) { return (document.getElementById(id).value || '').trim(); }
+        function isValidIPv4(v) {
+            var p = v.split('.');
+            if (p.length !== 4) return false;
+            for (var i = 0; i < 4; i++) {
+                if (p[i] === '' || !/^\d+$/.test(p[i])) return false;
+                var n = parseInt(p[i], 10);
+                if (n < 0 || n > 255) return false;
+                if (p[i].length > 1 && p[i][0] === '0') return false;
+            }
+            return true;
+        }
+        function ipv4ToInt(v) {
+            var p = v.split('.');
+            return (((parseInt(p[0], 10) << 24) >>> 0) |
+                (parseInt(p[1], 10) << 16) |
+                (parseInt(p[2], 10) << 8) |
+                parseInt(p[3], 10)) >>> 0;
+        }
+        function isValidMask(mask) {
+            if (!isValidIPv4(mask)) return false;
+            var m = ipv4ToInt(mask);
+            if (m === 0 || m === 0xFFFFFFFF) return false;
+            var inv = (~m) >>> 0;
+            return ((inv + 1) & inv) === 0;
+        }
+        function isZeroIP(v) { return ipv4ToInt(v) === 0; }
+
+        function init() {
+            document.getElementById('m_net').className = 'act';
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                ws.send(JSON.stringify({ cmd: 'get_netcfg' }));
+            };
+            ws.onmessage = function (e) {
+                try {
+                    var d = JSON.parse(e.data);
+                    if (d.type == 'netcfg') {
+                        document.getElementById('dhcp').checked = !!d.dhcp;
+                        if (d.ip) document.getElementById('ip').value = d.ip;
+                        if (d.mask) document.getElementById('mask').value = d.mask;
+                        if (d.gw) document.getElementById('gw').value = d.gw;
+                        if (d.dns1) document.getElementById('dns1').value = d.dns1;
+                        if (d.dns2) document.getElementById('dns2').value = d.dns2;
+                        document.getElementById('net_priority').value = d.net_priority || 'eth';
+                        document.getElementById('modem_auto_dial').value = (d.modem_auto_dial === 0) ? '0' : '1';
+                        document.getElementById('modem_sim_slot').value = d.modem_sim_slot || 'internal';
+                        document.getElementById('modem_apn').value = d.modem_apn || '';
+                        document.getElementById('modem_sim_pin').value = d.modem_sim_pin || '';
+                        document.getElementById('modem_dial_mode').value = 'ecm';
+                        document.getElementById('modem_work_mode').value = d.modem_work_mode || 'router';
+                        document.getElementById('dhcps_enable').value = (d.dhcps_enable === 1) ? '1' : '0';
+                        document.getElementById('dhcps_start').value = d.dhcps_start || '192.168.1.100';
+                        document.getElementById('dhcps_end').value = d.dhcps_end || '192.168.1.150';
+                        document.getElementById('dhcps_lease_min').value = d.dhcps_lease_min || 120;
+                        document.getElementById('dhcps_use_local_gw').checked = (d.dhcps_use_local_gw !== 0);
+                        document.getElementById('dhcps_gateway').value = d.dhcps_gateway || '192.168.1.1';
+                        document.getElementById('dhcps_dns').value = d.dhcps_dns || '223.5.5.5';
+                        updateCellSectionVisibility(!!d.lte_device_available);
+                        updateNetPriorityState(!!d.lte_available);
+                        updateDhcpsSectionVisibility(!!d.feat_dhcps);
+                        toggleCellCfg();
+                        toggleDhcpsCfg();
+                        toggleStaticIP();
+                    } else if (d.type == 'ok') {
+                        hideModal();
+                        showModal(t('save_success'), true, true);
+                    } else if (d.type == 'auth_fail') {
+                        alert('Auth Failed');
+                        location.href = '/login.html';
+                    }
+                } catch (e) { }
+            };
+            applyLang();
+            document.title = t('title_network');
+        }
+
+        function saveNetwork() {
+            var dhcp = document.getElementById('dhcp').checked ? 1 : 0;
+            var ip = toTrimmed('ip');
+            var mask = toTrimmed('mask');
+            var gw = toTrimmed('gw');
+            var dns1 = toTrimmed('dns1');
+            var dns2 = toTrimmed('dns2');
+            var netPriority = document.getElementById('net_priority').value;
+            var modemAutoDial = parseInt(document.getElementById('modem_auto_dial').value, 10) || 0;
+            var modemSimSlot = document.getElementById('modem_sim_slot').value;
+            var modemApn = toTrimmed('modem_apn');
+            var modemSimPin = toTrimmed('modem_sim_pin');
+            var modemDialMode = document.getElementById('modem_dial_mode').value;
+            var modemWorkMode = document.getElementById('modem_work_mode').value;
+            var dhcpsEnable = parseInt(document.getElementById('dhcps_enable').value, 10) || 0;
+            if (dhcp) {
+                dhcpsEnable = 0;
+            }
+            var dhcpsStart = toTrimmed('dhcps_start');
+            var dhcpsEnd = toTrimmed('dhcps_end');
+            var dhcpsLeaseMin = parseInt(toTrimmed('dhcps_lease_min'), 10) || 120;
+            var dhcpsUseLocalGw = document.getElementById('dhcps_use_local_gw').checked ? 1 : 0;
+            var dhcpsGateway = toTrimmed('dhcps_gateway');
+            var dhcpsDns = toTrimmed('dhcps_dns');
+
+            if (!dhcp) {
+                if (!isValidIPv4(ip) || isZeroIP(ip)) {
+                    alert('IP地址格式无效');
+                    return false;
+                }
+                if (!isValidMask(mask)) {
+                    alert('子网掩码无效');
+                    return false;
+                }
+                if (!isValidIPv4(gw) || isZeroIP(gw)) {
+                    alert('网关地址格式无效');
+                    return false;
+                }
+                var netIp = (ipv4ToInt(ip) & ipv4ToInt(mask)) >>> 0;
+                var netGw = (ipv4ToInt(gw) & ipv4ToInt(mask)) >>> 0;
+                if (netIp !== netGw) {
+                    alert('网关与IP不在同一子网');
+                    return false;
+                }
+            }
+            if (dns1 !== '' && !isValidIPv4(dns1)) {
+                alert('DNS服务器1格式无效');
+                return false;
+            }
+            if (dns2 !== '' && !isValidIPv4(dns2)) {
+                alert('DNS服务器2格式无效');
+                return false;
+            }
+            if (dhcpsEnable) {
+                if (!isValidIPv4(dhcpsStart) || isZeroIP(dhcpsStart)) {
+                    alert('DHCP地址池起始IP格式无效');
+                    return false;
+                }
+                if (!isValidIPv4(dhcpsEnd) || isZeroIP(dhcpsEnd)) {
+                    alert('DHCP地址池结束IP格式无效');
+                    return false;
+                }
+                if (ipv4ToInt(dhcpsStart) > ipv4ToInt(dhcpsEnd)) {
+                    alert('DHCP地址池起始IP不能大于结束IP');
+                    return false;
+                }
+                if (dhcpsLeaseMin < 1 || dhcpsLeaseMin > 10080) {
+                    alert('DHCP租约时间范围应为1-10080分钟');
+                    return false;
+                }
+                if (!dhcpsUseLocalGw) {
+                    if (!isValidIPv4(dhcpsGateway) || isZeroIP(dhcpsGateway)) {
+                        alert('DHCP网关地址格式无效');
+                        return false;
+                    }
+                    if ((ipv4ToInt(dhcpsGateway) & ipv4ToInt(mask)) !== (ipv4ToInt(ip) & ipv4ToInt(mask))) {
+                        alert('DHCP网关与本机IP不在同一子网');
+                        return false;
+                    }
+                }
+                if (dhcpsDns !== '' && !isValidIPv4(dhcpsDns)) {
+                    alert('DHCP DNS地址格式无效');
+                    return false;
+                }
+            }
+
+            showLoading(t('save') + '...');
+
+            ws.send(JSON.stringify({
+                cmd: 'set_netcfg',
+                dhcp: dhcp,
+                ip: ip,
+                mask: mask,
+                gw: gw,
+                dns1: dns1,
+                dns2: dns2,
+                net_priority: netPriority,
+                modem_auto_dial: modemAutoDial,
+                modem_sim_slot: modemSimSlot,
+                modem_apn: modemApn,
+                modem_sim_pin: modemSimPin,
+                modem_dial_mode: modemDialMode,
+                modem_work_mode: modemWorkMode,
+                dhcps_enable: dhcpsEnable,
+                dhcps_start: dhcpsStart,
+                dhcps_end: dhcpsEnd,
+                dhcps_lease_min: dhcpsLeaseMin,
+                dhcps_use_local_gw: dhcpsUseLocalGw,
+                dhcps_gateway: dhcpsGateway,
+                dhcps_dns: dhcpsDns
+            }));
+            return false;
+        }
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <form onsubmit="return saveNetwork()">
+                <fieldset>
+                    <legend data-i18n="wired_eth_config">有线以太网设置</legend>
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="dhcp">自动获取IP(DHCP)</td>
+                            <td class='val'><input type='checkbox' id='dhcp' name='dhcp' onchange='toggleStaticIP()'>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan='2'><small id='hint' style='color:#888;display:none'
+                                    data-i18n="static_ip_hint"></small></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="ip_address">IP地址</td>
+                            <td class='val'><input type='text' id='ip' name='ip' maxlength='15' value='192.168.1.10'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="subnet_mask">子网掩码</td>
+                            <td class='val'><input type='text' id='mask' name='mask' maxlength='15' value='255.255.255.0'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="gateway">网关</td>
+                            <td class='val'><input type='text' id='gw' name='gw' maxlength='15' value='192.168.1.1'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dns1">DNS服务器 1</td>
+                            <td class='val'><input type='text' id='dns1' name='dns1' maxlength='15' value='223.5.5.5'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dns2">DNS服务器 2</td>
+                            <td class='val'><input type='text' id='dns2' name='dns2' maxlength='15' value='114.114.114.114'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="net_priority">网络优先</td>
+                            <td class='val'>
+                                <select id='net_priority'>
+                                    <option value='eth' data-i18n="net_priority_eth">以太网优先</option>
+                                    <option value='lte' data-i18n="net_priority_lte">4G蜂窝优先</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan='2'><small id='net_priority_hint' style='color:#888;display:none'
+                                    data-i18n="net_priority_no_lte"></small></td>
+                        </tr>
+                    </table>
+                </fieldset>
+                <div id='modem_no_device_hint' style='display:none;color:#888;margin:8px 0 12px 0;'
+                    data-i18n="modem_no_device_hint">未检测到蜂窝网络设备，已隐藏蜂窝网络设置。</div>
+                <fieldset id='modem_section'>
+                    <legend data-i18n="cellular_config">蜂窝网络设置</legend>
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="modem_auto_dial">蜂窝自动拨号</td>
+                            <td class='val'>
+                                <select id='modem_auto_dial' onchange='toggleCellCfg()'>
+                                    <option value='1' data-i18n="enabled">开启</option>
+                                    <option value='0' data-i18n="disabled">关闭</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="modem_sim_slot">SIM卡来源</td>
+                            <td class='val'>
+                                <select id='modem_sim_slot'>
+                                    <option value='internal' data-i18n="modem_sim_internal">内置SIM卡</option>
+                                    <option value='external' data-i18n="modem_sim_external">外置SIM卡</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="modem_apn">APN接入点</td>
+                            <td class='val'><input type='text' id='modem_apn' maxlength='63' data-i18n-placeholder='optional'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="modem_sim_pin">SIM卡PIN密码</td>
+                            <td class='val'><input type='password' id='modem_sim_pin' maxlength='31' data-i18n-placeholder='optional'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="modem_dial_mode">拨号模式</td>
+                            <td class='val'>
+                                <select id='modem_dial_mode' disabled>
+                                    <option value='ecm'>ECM</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="modem_work_mode">拨号工作模式</td>
+                            <td class='val'>
+                                <select id='modem_work_mode'>
+                                    <option value='router' data-i18n="modem_work_mode_router">路由模式</option>
+                                    <option value='nic' data-i18n="modem_work_mode_nic">网卡模式</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+                </fieldset>
+                <div id='dhcps_not_supported_hint' style='display:none;color:#888;margin:8px 0 12px 0;'
+                    data-i18n="dhcps_not_supported"></div>
+                <fieldset id='dhcps_section' style='display:none;'>
+                    <legend data-i18n="dhcps_config">DHCP服务器设置</legend>
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_enable">启用DHCP服务器</td>
+                            <td class='val'>
+                                <select id='dhcps_enable' onchange='toggleDhcpsCfg()'>
+                                    <option value='1' data-i18n="enabled">开启</option>
+                                    <option value='0' data-i18n="disabled">关闭</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_start">地址池起始IP</td>
+                            <td class='val'><input type='text' id='dhcps_start' maxlength='15' value='192.168.1.100'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_end">地址池结束IP</td>
+                            <td class='val'><input type='text' id='dhcps_end' maxlength='15' value='192.168.1.150'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_lease_min">租约时间(分钟)</td>
+                            <td class='val'><input type='number' id='dhcps_lease_min' min='1' max='10080' value='120'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_use_local_gw">使用本机IP作为网关</td>
+                            <td class='val'><input type='checkbox' id='dhcps_use_local_gw' checked onchange='toggleDhcpsGatewayMode()'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_gateway">DHCP网关</td>
+                            <td class='val'><input type='text' id='dhcps_gateway' maxlength='15' value='192.168.1.1'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="dhcps_dns">DHCP DNS</td>
+                            <td class='val'><input type='text' id='dhcps_dns' maxlength='15' value='223.5.5.5'></td>
+                        </tr>
+                    </table>
+                </fieldset>
+                <fieldset>
+                    <legend data-i18n="action">操作</legend>
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="action">操作</td>
+                            <td class='val'><button type='submit' data-i18n="save_network">保存网络</button></td>
+                        </tr>
+                    </table>
+                </fieldset>
+            </form>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_system">系统管理</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+        function init() {
+            document.getElementById('m_sys').className = 'act';
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                ws.send(JSON.stringify({ cmd: 'get_ntp_config' }));
+                ws.send(JSON.stringify({ cmd: 'get_sys_info' }));
+                setInterval(function () {
+                    ws.send(JSON.stringify({ cmd: 'get_sys_info' }));
+                }, 1000);
+            };
+            ws.onmessage = function (e) {
+                var d = JSON.parse(e.data);
+                if (d.type == 'status') {
+                    document.getElementById('rtc').innerHTML = d.time || '--';
+                    if (d.hostname) document.getElementById('hostname').value = d.hostname;
+                    if (d.user) document.getElementById('user').value = d.user;
+                }
+                if (d.type == 'sys_info') {
+                    checkFeatures(d);
+                    document.getElementById('rtc').innerHTML = d.time || '--';
+                    if (d.hostname) document.getElementById('hostname').value = d.hostname;
+                    if (d.user) document.getElementById('user').value = d.user;
+                }
+                if (d.type == 'ntp_config') {
+                    document.getElementById('ntp_server').value = d.server || 'pool.ntp.org';
+                    document.getElementById('ntp_server2').value = d.server2 || '';
+                    document.getElementById('ntp_tz').value = d.tz !== undefined ? d.tz : 8;
+                    document.getElementById('ntp_status').innerHTML = d.synced ? '已同步' : '未同步';
+                }
+                if (d.type == 'config_backup') {
+                    var blob = new Blob([JSON.stringify(d)], { type: "application/json" });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = "orayos_config.json";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+                if (d.type === 'ok') {
+                    hideModal();
+                    showModal(t('save_success'), true, true);
+                }
+            };
+            applyLang();
+            document.title = t('title_system');
+        }
+        function syncTime() {
+            ws.send(JSON.stringify({ cmd: 'set_sys_config', time: Math.floor(Date.now() / 1000) }));
+            showLoading(t('save') + '...');
+        }
+        function saveNtp() {
+            var s = document.getElementById('ntp_server').value;
+            var s2 = document.getElementById('ntp_server2').value;
+            var tz = document.getElementById('ntp_tz').value;
+            ws.send(JSON.stringify({ cmd: 'set_ntp_server', server: s, server2: s2, tz: parseInt(tz) }));
+            showLoading(t('save') + '...');
+        }
+        function syncNtp() {
+            ws.send(JSON.stringify({ cmd: 'ntp_sync' }));
+            showLoading(t('sync_btn') + '...');
+        }
+        function saveHostname() {
+            var h = document.getElementById('hostname').value;
+            ws.send(JSON.stringify({ cmd: 'set_sys_config', hostname: h }));
+            showLoading(t('save') + '...');
+            return false;
+        }
+        function updateCredentials() {
+            var u = document.getElementById('user').value;
+            var p = document.getElementById('pass').value;
+            ws.send(JSON.stringify({ cmd: 'set_sys_config', user: u, pass: p }));
+            showLoading(t('save') + '...');
+            return false;
+        }
+        function downloadBackup() {
+            ws.send(JSON.stringify({ cmd: 'get_config_backup' }));
+        }
+        function uploadBackup(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        var json = JSON.parse(e.target.result);
+                        if (json.data) {
+                            ws.send(JSON.stringify({ cmd: 'restore_config_backup', data: json.data }));
+                        } else {
+                            alert("Invalid Backup File");
+                        }
+                    } catch (ex) {
+                        alert("Error parsing JSON");
+                    }
+                };
+                reader.readAsText(input.files[0]);
+            }
+        }
+        function doReboot() {
+            if (confirm(t('confirm_reboot'))) {
+                ws.send(JSON.stringify({ cmd: 'reboot' }));
+            }
+        }
+        function doReset() {
+            if (confirm(t('confirm_reset'))) {
+                ws.send(JSON.stringify({ cmd: 'reset' }));
+            }
+        }
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+
+            <fieldset>
+                <legend data-i18n="hostname">主机名</legend>
+                <form onsubmit="return saveHostname()">
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="hostname">主机名</td>
+                            <td class='val'><input type='text' id='hostname' name='hostname'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="action">操作</td>
+                            <td class='val'><button type='submit' data-i18n="save_hostname">保存</button></td>
+                        </tr>
+                    </table>
+                </form>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="time_settings">时间设置</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="rtc_time">RTC时间</td>
+                        <td class='val' id='rtc'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ntp_server">NTP服务器 1</td>
+                        <td class='val'><input type='text' id='ntp_server' value='pool.ntp.org'></td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ntp_server2">NTP服务器 2</td>
+                        <td class='val'><input type='text' id='ntp_server2' value='pool.ntp.org'></td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ntp_tz">时区设置</td>
+                        <td class='val'>
+                            <select id='ntp_tz'>
+                                <option value='-12'>UTC-12</option>
+                                <option value='-11'>UTC-11</option>
+                                <option value='-10'>UTC-10</option>
+                                <option value='-9'>UTC-9</option>
+                                <option value='-8'>UTC-8</option>
+                                <option value='-7'>UTC-7</option>
+                                <option value='-6'>UTC-6</option>
+                                <option value='-5'>UTC-5</option>
+                                <option value='-4'>UTC-4</option>
+                                <option value='-3'>UTC-3</option>
+                                <option value='-2'>UTC-2</option>
+                                <option value='-1'>UTC-1</option>
+                                <option value='0'>UTC+0</option>
+                                <option value='1'>UTC+1</option>
+                                <option value='2'>UTC+2</option>
+                                <option value='3'>UTC+3</option>
+                                <option value='4'>UTC+4</option>
+                                <option value='5'>UTC+5</option>
+                                <option value='6'>UTC+6</option>
+                                <option value='7'>UTC+7</option>
+                                <option value='8'>UTC+8</option>
+                                <option value='9'>UTC+9</option>
+                                <option value='10'>UTC+10</option>
+                                <option value='11'>UTC+11</option>
+                                <option value='12'>UTC+12</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="ntp_status">NTP状态</td>
+                        <td class='val' id='ntp_status'>--</td>
+                    </tr>
+                    <tr>
+                        <td class='key' data-i18n="action">操作</td>
+                        <td class='val'>
+                            <button onclick='saveNtp()' data-i18n="save_btn">保存</button>
+                            <button onclick='syncNtp()' data-i18n="sync_btn">立即同步</button>
+                            <button onclick='syncTime()' data-i18n="opt_sync_browser">同步浏览器时间</button>
+                        </td>
+                    </tr>
+                </table>
+            </fieldset>
+
+            <fieldset>
+                <legend data-i18n="credentials">登录凭据</legend>
+                <form onsubmit="return updateCredentials()">
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="username">用户名</td>
+                            <td class='val'><input type='text' id='user' name='user'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="password">密码</td>
+                            <td class='val'><input id='pass' name='pass' type='password'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="action">操作</td>
+                            <td class='val'><button type='submit' data-i18n="update_btn">更新</button></td>
+                        </tr>
+                    </table>
+                </form>
+            </fieldset>
+
+            <fieldset>
+                <legend data-i18n="system_actions">系统操作</legend>
+                <table>
+                    <tr>
+                        <td class='key' data-i18n="action">操作</td>
+                        <td class='val'>
+                            <button onclick='downloadBackup()' data-i18n="backup_config">备份配置</button>
+                            <button onclick="document.getElementById('import_file').click()"
+                                data-i18n="restore_config">导入配置</button>
+                            <input type="file" id="import_file" style="display:none" onchange="uploadBackup(this)">
+
+                            <button onclick='doReboot()' data-i18n="reboot_btn" style='margin-left:20px'>重启</button>
+                            <button onclick='doReset()' data-i18n="reset_btn" style='background:#f88'>恢复出厂</button>
+                        </td>
+                    </tr>
+                </table>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="title_vpn">VPN设置</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+
+        function init() {
+            document.getElementById('m_vpn').className = 'act';
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                ws.send(JSON.stringify({ cmd: 'get_vpn_config' }));
+            };
+            ws.onmessage = function (e) {
+                try {
+                    var d = JSON.parse(e.data);
+                    if (d.type == 'vpn_config') {
+                        document.getElementById('enable').checked = !!d.enable;
+                        if (d.ip) document.getElementById('ip').value = d.ip;
+                        if (d.priv_key) document.getElementById('priv_key').value = d.priv_key;
+                        if (d.peer_pub) document.getElementById('peer_pub').value = d.peer_pub;
+                        if (d.preshared_key) document.getElementById('preshared_key').value = d.preshared_key;
+                        if (d.endpoint) document.getElementById('endpoint').value = d.endpoint;
+                        if (d.port) document.getElementById('port').value = d.port;
+                        if (d.keepalive) document.getElementById('keepalive').value = d.keepalive;
+                        if (d.allowed_ips) document.getElementById('allowed_ips').value = d.allowed_ips;
+                    } else if (d.type == 'ok') {
+                        hideModal();
+                        showModal(t('save_success'), true, true);
+                    } else if (d.type == 'auth_fail') {
+                        alert('Auth Failed');
+                        location.href = '/login.html';
+                    }
+                } catch (e) { }
+            };
+            applyLang();
+            document.title = t('title_vpn');
+        }
+
+        function saveVPN() {
+            var enable = document.getElementById('enable').checked ? 1 : 0;
+            var ip = document.getElementById('ip').value;
+            var priv_key = document.getElementById('priv_key').value;
+            var peer_pub = document.getElementById('peer_pub').value;
+            var preshared_key = document.getElementById('preshared_key').value;
+            var endpoint = document.getElementById('endpoint').value;
+            var port = document.getElementById('port').value;
+            var keepalive = document.getElementById('keepalive').value;
+            var allowed_ips = document.getElementById('allowed_ips').value;
+
+            showLoading(t('save') + '...');
+
+            ws.send(JSON.stringify({
+                cmd: 'set_vpn_config',
+                enable: enable,
+                ip: ip,
+                priv_key: priv_key,
+                peer_pub: peer_pub,
+                preshared_key: preshared_key,
+                endpoint: endpoint,
+                port: parseInt(port),
+                keepalive: parseInt(keepalive),
+                allowed_ips: allowed_ips
+            }));
+            return false;
+        }
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="vpn_config">VPN配置 (WireGuard)</legend>
+                <form onsubmit="return saveVPN()">
+                    <table>
+                        <tr>
+                            <td class='key' data-i18n="vpn_enable">启用 VPN</td>
+                            <td class='val'><input type='checkbox' id='enable' name='enable'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_ip">本机 VPN IP</td>
+                            <td class='val'><input type='text' id='ip' name='ip' placeholder='10.10.0.2'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_priv_key">本机私钥</td>
+                            <td class='val'><input id='priv_key' name='priv_key' type='password'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_peer_pub">对端公钥</td>
+                            <td class='val'><input type='text' id='peer_pub' name='peer_pub'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_preshared_key">预共享密钥 (可选)</td>
+                            <td class='val'><input id='preshared_key' name='preshared_key' type='password'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_endpoint">对端地址 (IP)</td>
+                            <td class='val'><input type='text' id='endpoint' name='endpoint' placeholder='1.2.3.4'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_port">对端端口</td>
+                            <td class='val'><input id='port' name='port' type='number' value='51820'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_keepalive">保活间隔(秒)</td>
+                            <td class='val'><input id='keepalive' name='keepalive' type='number' value='25'></td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="vpn_allowed">允许 IP (CIDR)</td>
+                            <td class='val'><input type='text' id='allowed_ips' name='allowed_ips' value='0.0.0.0/0'>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class='key' data-i18n="action">操作</td>
+                            <td class='val'><button type='submit' data-i18n="save_config">保存配置</button></td>
+                        </tr>
+                    </table>
+                </form>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

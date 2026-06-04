@@ -1,0 +1,120 @@
+{
+  "project_id": "OrayOS-Tiny",
+  "version": "1.0.0",
+  // 1. 核心模型与语言偏好
+  "agent_settings": {
+    "default_model": "gemini-3.1-Pro",
+    "primary_language": "Chinese",
+    "timezone": "Asia/Shanghai",
+    "context_window_usage": "high", // 允许 Agent 读取整个源码树
+    "thinking_mode": "architect" // 让 Agent 倾向于从架构角度思考
+  },
+  // 2. 任务列表与外部文档指定 (Markdown 关联)
+  "task_management": {
+    "strategy": "markdown_driven",
+    "source_files": [
+      "README.md", // 项目介绍
+      "Changelog.md", // 项目更新记录
+      "Task.md", // 任务列表
+      "docs/Qingke-RISC-V差异.md",
+      "docs/Develop-FAQ.md", //开发记录文档
+      "docs/code-style.md", // 代码风格要求
+      "docs/Bootloader.md" // Bootloader说明
+    ],
+    "tracking": {
+      "auto_check_off": true, // 任务完成后自动在 MD 中打钩
+      "auto_update_changelog": true, // 自动更新Changelog.md文档
+      "auto_update_readme": true, // 自动更新README.md文档
+      "issue_sync": "github", // 可选：同步到 GitHub Issues
+      "priority_sort": "desc" // 优先处理高优先级任务
+    }
+  },
+  // 3. 硬件/底层开发上下文 (关键：针对 CH32V30X系列)
+  "hardware_context": {
+    "mcu_family": "WCH-CH32V317(V30X Series)",
+    "arch": "RISC-V (RV32IMAFC)",
+    "datasheet_path": "docs/datasheets/CH32V317_DS.pdf",
+    "peripherals_mapping": {
+      "UART1": "Debug_Console",
+      "UART2": "RS485_Auto_Direction",
+      "USB_HS": "4G_LTE_Module(ML307C)",
+      "USB_FS": "OTG",
+      "ETH_PHY": "Internal_100M"
+    },
+    "memory_map": {
+      "flash_size": "480KB",
+      "ram_size": "128KB"
+    }
+  },
+  // 4. 编译与调试环境 (让 Agent 知道如何编译你的项目)
+  "build_settings": {
+    "build_system": "Makefile",
+    "build_toolchain": "make toolchain",
+    "build_tools": "make tools",
+    "build_bootloader": "make bootloader",
+    "flash_bootloader_with_wchlink": "make flash_bootloader",
+    "clean_command": "make clean",
+    "build_firmware": "make firmware",
+    "flash_firmware_with_wchlink": "make flash",
+    "halt_mcu_with_wchlink": "./tools/wlink/target/release/wlink halt",
+    "dump_mcu_regs_with_wchlink": "./tools/wlink/target/release/wlink regs",
+    "reset_mcu_with_wchlink": "./tools/wlink/target/release/wlink reset",
+    "clean_before_build_firmware": true,
+    "error_parsing": "gcc_style",
+    "target_output": "build/OrayOS_Tiny.elf build/OrayOS_Tiny.hex"
+  },
+  "host_environment_context": {
+    "toolchain": [
+      {
+        "toolchain_path": "./toolchain/RISC-V Embedded GCC/bin/",
+        "toolchain": "riscv-none-embed-",
+        "description": "交叉编译工具链"
+      }
+    ],
+    "debug_tools": [
+      {
+        "miniwchlink": "./tools/minichlink/minichlink",
+        "wlink": "./tools/wlink/target/release/wlink",
+        "description": "wchlink调试工具"
+      }
+    ],
+    "hardware_setup": [
+      {
+        "interface": "UART_Debug",
+        "local_path": "/dev/ttyUSB0",
+        "description": "连接 MCU 的调试串口，用于日志监控"
+      },
+      {
+        "interface": "USB_Dual_Link",
+        "description": "MCU 的两个 USB 接口均已连接，可通过 dmesg 观察内核日志",
+        "monitor_command": "dmesg -w"
+      }
+    ],
+    "capabilities": {
+      "hot_reload": false,
+      "remote_debug": true,
+      "register_access": "supported via wlink regs"
+    }
+  },
+  "device_setup": {
+    "IP": "192.168.192.121",
+    "access":"Http or Telnet",
+    "default_user": "admin",
+    "default_password": "admin",
+  },
+  // 5. 代码风格与质量约束
+  "coding_standard": {
+    "style_guide": "Linux_Kernel",
+    "tab_size": 4,
+    "use_spaces": true,
+    "naming_convention": "snake_case",
+    "mandatory_header": "/* (c) 2026 OrayOS-Tiny. All rights reserved. */"
+  },
+  // 6. 自动化与 Agent 行为权限
+  "automation_rules": {
+    "allow_file_creation": true, // 允许 Agent 创建新驱动文件
+    "allow_terminal_commands": true, // 允许 Agent 执行编译命令
+    "review_required": true, // Agent 修改核心代码前必须由你确认
+    "auto_test_on_save": false // 保存时是否自动运行模拟器测试
+  }
+}

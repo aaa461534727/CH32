@@ -1,0 +1,392 @@
+
+    config CRON
+        bool "Enable Scheduled Tasks (Crontab)"
+        default n
+        help
+          Enable support for cron-like scheduled tasks.
+
+    choice HTTPD_COMPRESSION_MODE
+        prompt "HTTPD Compression Algorithm"
+        default HTTPD_COMPRESSION_GZIP
+        help
+          Select the compression algorithm for Web UI assets.
+          Compression reduces Flash usage but requires host tools.
+
+    config HTTPD_COMPRESSION_NONE
+        bool "No Compression"
+        help
+          Do not compress web assets.
+
+    config HTTPD_COMPRESSION_GZIP
+        bool "Gzip (Deflate)"
+        help
+          Use Gzip (Deflate) compression.
+          Requires zlib on the host machine.
+
+    	config HTTPD_COMPRESSION_ZSTD
+		bool "Zstd"
+		help
+		  Use Zstandard compression (high ratio, fast decompression).
+		  Requires 'libzstd' on the build host.
+		  Sends 'Content-Encoding: zstd'.
+
+	config HTTPD_COMPRESSION_BROTLI
+		bool "Brotli"
+		help
+		  Use Brotli compression (best ratio).
+		  Requires 'libbrotlienc' on the build host.
+		  Sends 'Content-Encoding: br'.
+    endchoice
+
+if LWIP_CORE
+    config LWIP_IPERF
+        bool "Enable iPerf Server"
+        default n
+        help
+          Enable iPerf server for network bandwidth testing.
+          Compatible with iperf2 client. Listens on TCP port 5001.
+          Usage: iperf -c <device_ip> -t 10
+
+    config APP_MQTT
+        bool "Enable MQTT Client"
+        depends on LWIP_MQTT
+        default n
+        help
+          Enable MQTT client application for cloud connectivity.
+
+    config APP_MQTT_TLS
+        bool "Enable MQTT TLS"
+        depends on APP_MQTT
+        depends on MBEDTLS
+        select LWIP_ALTCP
+        default n
+        help
+          Enable TLS support for MQTT client (MQTTS).
+
+    config LWIP_TELNETD
+        bool "Enable Telnet Server"
+        depends on TINY_SHELL
+        default n
+        help
+          Enable Telnet server for remote shell access.
+          Listens on TCP port 23 and provides shell commands over network.
+          Requires Shell to be enabled.
+
+    if LWIP_TELNETD
+        config TELNETD_PORT
+            int "Telnet Server Port"
+            default 23
+            range 1 65535
+            help
+              TCP port number for telnet server (default 23).
+
+        config TELNETD_MAX_CLIENTS
+            int "Maximum Concurrent Connections"
+            default 2
+            range 1 4
+            help
+              Maximum number of concurrent telnet connections.
+
+        config TELNETD_IDLE_TIMEOUT
+            int "Idle Timeout (seconds)"
+            default 300
+            range 30 3600
+            help
+              Disconnect client after this many seconds of inactivity.
+    endif
+
+    config APP_MCM
+        bool "Modem Connection Manager"
+        depends on USB_SERIAL_GSM
+        select ENABLE_NVRAM
+        default n
+        help
+          ModemManager is a system daemon which controls WWAN (2G/3G/4G/5G) devices and connections.
+
+        config MCM_AT_PORT
+            string "AT-Port for MCM"
+            depends on APP_MCM
+            default "/dev/ttyUSB0"
+            help
+             AT serial port for the Modem Connection Manager.
+
+    config APP_NET_POLICY
+        bool "Enable WAN Priority Policy Manager"
+        depends on ENABLE_NVRAM
+        default n
+        help
+          Enable policy manager for WAN preference between Ethernet and LTE.
+          It reads net_priority from NVRAM ("eth"/"lte"), selects preferred WAN,
+          automatically falls back to the other WAN when unavailable, updates
+          default netif, and refreshes NAT rule for LTE path.
+
+    if APP_NET_POLICY
+        config APP_NET_POLICY_POLL_MS
+            int "Policy poll interval (ms)"
+            range 500 10000
+            default 2000
+            help
+              Polling interval for link status and policy reconciliation.
+    endif
+
+    config APP_DHCP_SERVER
+        bool "Enable DHCP Server"
+        depends on LWIP_UDP
+        default n
+        help
+          Enable a lightweight DHCPv4 server for LAN clients.
+
+    if APP_DHCP_SERVER
+        config APP_DHCP_SERVER_DEBUG
+            bool "Enable DHCP server debug logs"
+            default n
+            help
+              Enable verbose runtime debug logs for DHCP server
+              request/response, lease allocation and expiration.
+
+        config APP_DHCP_SERVER_DEFAULT_ENABLE
+            int "Default DHCP server enable flag"
+            range 0 1
+            default 0
+            help
+              Default enable state when NVRAM has no persisted value.
+
+        config APP_DHCP_SERVER_DEFAULT_START_IP
+            string "Default DHCP pool start IP"
+            default "192.168.1.100"
+            help
+              Default lease pool start IP when NVRAM is unavailable.
+
+        config APP_DHCP_SERVER_DEFAULT_END_IP
+            string "Default DHCP pool end IP"
+            default "192.168.1.150"
+            help
+              Default lease pool end IP when NVRAM is unavailable.
+
+        config APP_DHCP_SERVER_DEFAULT_LEASE_MINUTES
+            int "Default DHCP lease time (minutes)"
+            range 1 10080
+            default 120
+            help
+              Default lease duration when NVRAM is unavailable.
+
+        config APP_DHCP_SERVER_DEFAULT_USE_LOCAL_GW
+            int "Default use local IP as gateway (0/1)"
+            range 0 1
+            default 1
+            help
+              When enabled, DHCP option Router uses device local IP.
+
+        config APP_DHCP_SERVER_DEFAULT_GATEWAY
+            string "Default DHCP gateway (when not using local IP)"
+            default "192.168.1.1"
+            help
+              Gateway sent by DHCP when local-IP gateway is disabled.
+
+        config APP_DHCP_SERVER_DEFAULT_DNS
+            string "Default DHCP DNS server"
+            default "114.114.114.114"
+            help
+              DNS server sent by DHCP to clients.
+
+        config APP_DHCP_SERVER_DEFAULT_DNS2
+            string "Default DHCP secondary DNS server"
+            default "223.6.6.6"
+            help
+              Secondary DNS server sent by DHCP to clients.
+    endif
+
+    config APP_DNSPROXY
+        bool "Enable DNS Proxy"
+        depends on LWIP_UDP && LWIP_SOCKET
+        default n
+        help
+          Enable a lightweight DNS proxy. Requests sent to this device
+          (UDP/53) are forwarded to an upstream DNS resolver.
+
+    if APP_DNSPROXY
+        config APP_DNSPROXY_UPSTREAM
+            string "Upstream DNS Server"
+            default "223.5.5.5"
+            help
+              Upstream resolver IPv4 address used by DNS proxy.
+
+        config APP_DNSPROXY_TIMEOUT_MS
+            int "Upstream response timeout (ms)"
+            range 200 10000
+            default 1500
+            help
+              Timeout waiting for upstream DNS response.
+
+        config APP_DNSPROXY_PACKET_SIZE
+            int "Max DNS packet size"
+            range 512 2048
+            default 512
+            help
+              Maximum UDP DNS packet size buffered by proxy.
+    endif
+
+    config APP_SER2NET
+        bool "Enable Legacy ser2net Proxy"
+        default n
+        help
+          Enable simple Serial to Network proxy (TCP <-> UART).
+          Deprecated: Use APP_SERIAL_SERVER instead.
+
+    if APP_SER2NET
+        config APP_SER2NET_PORT
+            int "ser2net Server Port"
+            default 8888
+            help
+              TCP port number for ser2net server.
+    endif
+
+    config APP_HTTPD_WEBSOCKET
+        bool "Enable HTTPD WebSocket Server"
+        default n
+        select LIB_FORZEN_JSON
+        select LWIP_HTTPD
+        select CRYPTO_SHA1
+        select CRYPTO_BASE64
+        help
+          Enable WebSocket server support for HTTPD.
+
+    config APP_DTU
+	bool "DTU Application"
+	default n
+	select APP_HTTPD_WEBSOCKET
+	select LIB_FORZEN_JSON
+    select LWIP_HTTPD
+
+	help
+	  Enable DTU application (Data Transfer Unit) with Web Config, Web Terminal, GPS, ADC, and MQTT.
+
+    if APP_DTU
+
+        config DTU_DEBUG
+            bool "Enable DTU/Websock Debugging"
+            default n
+            help
+              Enable debug output for DTU and WebSocket components.
+
+        config DTU_WEB_PORT
+            int "Web Configuration Port"
+            default 80
+
+        config DTU_WS_PORT
+            int "WebSocket/Terminal Port"
+            default 8080
+
+        config APP_DTU_GPS_ENABLE
+            bool "Enable GPS Support"
+            default y
+            help
+              Enable parsing of NMEA GPS data (e.g. $GPGGA) from the serial port.
+
+        if APP_DTU_GPS_ENABLE
+            choice
+                prompt "GPS Serial Port"
+                default APP_DTU_GPS_USE_UART3
+                help
+                  Select the UART port connected to the GPS module.
+
+                config APP_DTU_GPS_USE_UART2
+                    bool "UART2 (PA2/PA3)"
+
+                config APP_DTU_GPS_USE_UART3
+                    bool "UART3 (PB10/PB11)"
+            endchoice
+        endif
+
+        choice
+            prompt "Transparent/DTU Serial Port"
+            default APP_DTU_Passthrough_USE_UART2
+            help
+              Select the UART port to use for Transparent Data Transfer (DTU).
+
+            config APP_DTU_Passthrough_USE_UART2
+                bool "UART2 (PA2/PA3)"
+
+            config APP_DTU_Passthrough_USE_UART3
+                bool "UART3 (PB10/PB11)"
+        endchoice
+
+        config APP_DTU_UART_BAUD
+            int "Transparent Serial Baud Rate"
+            default 115200
+            help
+              Baud rate for the Transparent serial port.
+
+        config APP_DTU_GPS_BAUD
+            int "GPS Serial Baud Rate"
+            depends on APP_DTU_GPS_ENABLE
+            default 9600
+            help
+              Baud rate for the GPS serial port.
+
+        config APP_DTU_ADC_ENABLE
+            bool "Enable ADC Data Collection"
+            default y
+            select DRIVER_ADC
+            help
+              Enable internal ADC to read Temperature and Vref.
+
+        config APP_DTU_MODBUS_ENABLE
+            bool "Enable Modbus RTU Support"
+            default y
+            help
+              Enable Modbus RTU (Slave/Gateway) functionality.
+
+        config APP_DTU_MODBUS_ADDR
+            int "Modbus Slave Address"
+            depends on APP_DTU_MODBUS_ENABLE
+            default 1
+            help
+              Device address for Modbus RTU Slave.
+    endif
+
+    config APP_WIREGUARD
+        bool "Enable WireGuard (Web: wireguard.html)"
+        default n
+        help
+          Enable WireGuard VPN support (LwIP implementation).
+          This also enables the Web configuration page: wireguard.html.
+
+    if APP_WIREGUARD
+        choice APP_WIREGUARD_CRYPTO
+            prompt "WireGuard Crypto Backend"
+            default APP_WIREGUARD_CRYPTO_LEGACY
+            help
+              Select the cryptographic backend for WireGuard.
+
+            config APP_WIREGUARD_CRYPTO_LEGACY
+                bool "Legacy (Standalone)"
+                select CRYPTO_BLAKE2S
+                select CRYPTO_CHACHA20POLY1305
+                select CRYPTO_X25519
+                help
+                  Use standalone crypto implementations (original).
+                  Larger binary size but self-contained.
+
+            config APP_WIREGUARD_CRYPTO_MBEDTLS
+                bool "MbedTLS"
+                select MBEDTLS
+                select MBEDTLS_CHACHAPOLY
+                select MBEDTLS_CHACHA20
+                select MBEDTLS_POLY1305
+                select MBEDTLS_ECDH_C
+                select MBEDTLS_ECP_DP_CURVE25519_ENABLED
+                select CRYPTO_BLAKE2S
+                select CRYPTO_CHACHA20POLY1305
+                help
+                  Use MbedTLS library for crypto operations.
+                  Reduces binary size if MbedTLS is already used.
+                  Note: BLAKE2s still uses legacy implementation.
+        endchoice
+
+    endif
+
+endif
+
+source "src/application/lua/Kconfig"
+

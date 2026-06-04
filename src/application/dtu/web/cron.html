@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="cron_title">定时任务</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="i18n.js"></script>
+    <script>
+        var ws;
+        function init() {
+            document.getElementById('m_cron').className = 'act';
+            ws = new WebSocket('ws://' + location.hostname + ':8080');
+            ws.onopen = function () {
+                ws.send(JSON.stringify({ cmd: 'get_cron' }));
+            };
+            ws.onmessage = function (e) {
+                var d = JSON.parse(e.data);
+                if (d.type == 'cron_list') {
+                    var h = '<tr><th>ID</th><th>' + t('cron_type') + '</th><th>' + t('cron_time') + '</th><th>' + t('cron_action') + '</th><th>' + t('cron_op') + '</th></tr>';
+                    d.data.forEach(function (j) {
+                        var typ = (j.type == 1) ? t('cron_daily') : (j.type == 2) ? t('cron_weekly') : (j.type == 3) ? t('cron_monthly') : (j.type == 4) ? t('cron_hourly') : (j.type == 5) ? t('cron_minutely') : t('cron_once');
+                        var tim = ((j.h < 10) ? '0' : '') + j.h + ':' + ((j.m < 10) ? '0' : '') + j.m;
+                        if (j.type == 2) tim += ' ' + t('wday') + ':' + j.wday;
+                        if (j.type == 3) tim += ' ' + t('mday') + ':' + j.mday;
+                        var act = (j.act == 0) ? t('cron_reboot') : (j.act == 1) ? t('cron_net') : t('cron_ntp');
+                        h += '<tr><td>' + j.id + '</td><td>' + typ + '</td><td>' + tim + '</td><td>' + act + '</td><td><button onclick="delCron(' + j.id + ')">' + t('cron_del') + '</button></td></tr>';
+                    });
+                    document.getElementById('cron_table').innerHTML = h;
+                }
+            };
+            applyLang();
+            document.title = t('cron_title');
+        }
+        function updC() {
+            var typ = document.getElementById('c_type').value;
+            document.getElementById('sp_w').style.display = (typ == 2) ? 'inline' : 'none';
+            document.getElementById('sp_m').style.display = (typ == 3) ? 'inline' : 'none';
+
+            // Time Input Visibility
+            // Minutely (5): Hide H and M
+            // Hourly (4): Hide H, Show M
+            // Others: Show H and M
+            if (typ == 5) {
+                document.getElementById('sp_time').style.display = 'none';
+            } else if (typ == 4) {
+                document.getElementById('sp_time').style.display = 'inline';
+                document.getElementById('c_h').style.display = 'none';
+                document.getElementById('sp_colon').style.display = 'none';
+                document.getElementById('c_m').style.display = 'inline';
+            } else {
+                document.getElementById('sp_time').style.display = 'inline';
+                document.getElementById('c_h').style.display = 'inline';
+                document.getElementById('sp_colon').style.display = 'inline';
+                document.getElementById('c_m').style.display = 'inline';
+            }
+        }
+        function addCron() {
+            var cmd = {
+                cmd: 'set_cron',
+                id: parseInt(document.getElementById('c_id').value),
+                type: parseInt(document.getElementById('c_type').value),
+                h: parseInt(document.getElementById('c_h').value),
+                m: parseInt(document.getElementById('c_m').value),
+                wday: parseInt(document.getElementById('c_wday').value),
+                act: parseInt(document.getElementById('c_act').value)
+            };
+            ws.send(JSON.stringify(cmd));
+            showLoading(t('save') + '...');
+            setTimeout(function () {
+                ws.send(JSON.stringify({ cmd: 'get_cron' }));
+                hideModal(); // Hide after refresh request sent (approx)
+            }, 500);
+        }
+        function delCron(id) {
+            if (confirm(t('cron_del') + '?')) {
+                ws.send(JSON.stringify({ cmd: 'del_cron', id: id }));
+                showLoading(t('save') + '...');
+                setTimeout(function () {
+                    ws.send(JSON.stringify({ cmd: 'get_cron' }));
+                    hideModal();
+                }, 500);
+            }
+        }
+        window.onload = init;
+    </script>
+</head>
+
+<body>
+    <div class='container'>
+        <div class='sidebar'></div>
+        <div class='content'>
+            <fieldset>
+                <legend data-i18n="cron_title">定时任务</legend>
+                <table id="cron_table" style="width:100%"></table>
+                <div style="margin-top:10px; padding:5px; background:#eee;">
+                    <span data-i18n="cron_add">添加任务</span>:
+                    <select id="c_type" onchange="updC()">
+                        <option value="1" data-i18n="cron_daily">每天</option>
+                        <option value="2" data-i18n="cron_weekly">每周</option>
+                        <option value="3" data-i18n="cron_monthly">每月</option>
+                        <option value="4" data-i18n="cron_hourly">每小时</option>
+                        <option value="5" data-i18n="cron_minutely">每分钟</option>
+                    </select>
+                    <span id="sp_w" style="display:none"><span data-i18n="wday">周</span>:<input type="number"
+                            id="c_wday" value="0" placeholder="0-6"></span>
+                    <span id="sp_m" style="display:none"><span data-i18n="mday">日</span>:<input type="number"
+                            id="c_mday" value="1" placeholder="1-31"></span>
+                    <span id="sp_time"><span data-i18n="cron_time">时间</span>:<input type="number" id="c_h" value="12"
+                            placeholder="HH"><span id="sp_colon">:</span><input type="number" id="c_m" value="00"
+                            placeholder="MM"></span>
+                    <select id="c_act">
+                        <option value="0" data-i18n="cron_reboot">重启系统</option>
+                        <option value="1" data-i18n="cron_net">重启网络</option>
+                        <option value="2" data-i18n="cron_ntp">NTP同步</option>
+                    </select>
+                    <button onclick="addCron()" data-i18n="cron_add">添加</button>
+                    <input type="hidden" id="c_id" value="-1">
+                </div>
+            </fieldset>
+            <div class="content-footer">
+                © 2026 上海贝锐信息科技股份有限公司
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

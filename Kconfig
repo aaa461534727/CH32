@@ -1,0 +1,750 @@
+mainmenu "OrayOS Tiny Configuration"
+
+choice
+    prompt "MCU Chip"
+    default CHIP_CH32V317VCT6
+    help
+      Select the target CH32V20x chip model.
+
+    config CHIP_CH32V203RBT6
+        bool "CH32V203RBT6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203C8U6
+        bool "CH32V203C8U6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203C8T6
+        bool "CH32V203C8T6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203K8T6
+        bool "CH32V203K8T6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203G8R6
+        bool "CH32V203G8R6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203F8U6
+        bool "CH32V203F8U6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203F8P6
+        bool "CH32V203F8P6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203C6T6
+        bool "CH32V203C6T6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203G6U6
+        bool "CH32V203G6U6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V203F6P6
+        bool "CH32V203F6P6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V205VCT6
+        bool "CH32V205VCT6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V205RCT6
+        bool "CH32V205RCT6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V205CCT6
+        bool "CH32V205CCT6"
+        select CPU_ARCH_V4B
+
+    config CHIP_CH32V208WBU6
+        bool "CH32V208WBU6"
+        select CPU_ARCH_V4C
+
+    config CHIP_CH32V208RBT6
+        bool "CH32V208RBT6"
+        select CPU_ARCH_V4C
+
+    config CHIP_CH32V208CBU6
+        bool "CH32V208CBU6"
+        select CPU_ARCH_V4C
+
+    config CHIP_CH32V208GBU6
+        bool "CH32V208GBU6"
+        select CPU_ARCH_V4C
+
+    config CHIP_CH32V307VCT6
+        bool "CH32V307VCT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V307RCT6
+        bool "CH32V307RCT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V307WCU6
+        bool "CH32V307WCU6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V307FBP6
+        bool "CH32V307FBP6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V303CBT6
+        bool "CH32V303CBT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V303RBT6
+        bool "CH32V303RBT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V303RCT6
+        bool "CH32V303RCT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V303VCT6
+        bool "CH32V303VCT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V305FBP6
+        bool "CH32V305FBP6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V305RBT6
+        bool "CH32V305RBT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V305GBU6
+        bool "CH32V305GBU6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V317VCT6
+        bool "CH32V317VCT6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V317WCU6
+        bool "CH32V317WCU6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32V317TCU6
+        bool "CH32V317TCU6"
+        select CPU_ARCH_V4F
+
+    config CHIP_CH32H417QEU6
+        bool "CH32H417QEU6"
+        select CPU_ARCH_V5F
+
+    config CHIP_CH32H417MEU6
+        bool "CH32H417MEU6"
+        select CPU_ARCH_V5F
+
+    config CHIP_CH32H417WEU6
+        bool "CH32H417WEU6"
+        select CPU_ARCH_V5F
+
+    config CHIP_CH32H416RDU6
+        bool "CH32H416RDU6"
+        select CPU_ARCH_V5F
+
+    config CHIP_CH32H415REU6
+        bool "CH32H415REU6"
+        select CPU_ARCH_V5F
+
+    config CHIP_CH32V407VET6
+        bool "CH32V407VET6"
+        select CPU_ARCH_V3V
+
+    config CHIP_CH32V407WEU6
+        bool "CH32V407WEU6"
+        select CPU_ARCH_V3V
+
+    config CHIP_CH32V407RET6
+        bool "CH32V407RET6"
+        select CPU_ARCH_V3V
+
+    config CHIP_CH32V467VET6
+        bool "CH32V467VET6"
+        select CPU_ARCH_V3V
+
+    config CHIP_CH32V467WEU6
+        bool "CH32V467WEU6"
+        select CPU_ARCH_V3V
+
+    config CHIP_CH32V467RET6
+        bool "CH32V467RET6"
+        select CPU_ARCH_V3V
+
+endchoice
+
+config CPU_ARCH_V3A
+    bool
+    select MCU_HAS_HW_SYS_TICK
+
+config CPU_ARCH_V3B
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+
+config CPU_ARCH_V3C
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+
+config CPU_ARCH_V3F
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+    select MCU_HAS_HW_FPU
+
+config CPU_ARCH_V3V
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+    select MCU_HAS_HW_RNG
+    select MCU_HAS_HW_CRC
+    select MCU_HAS_ETHERNET
+
+config CPU_ARCH_V4A
+    bool
+    select MCU_HAS_HW_SYS_TICK
+
+config CPU_ARCH_V4J
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+
+config CPU_ARCH_V4B
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+
+config CPU_ARCH_V4C
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+    select MCU_HAS_HW_RNG
+    select MCU_HAS_BLE
+    select MCU_HAS_ETHERNET
+
+config CPU_ARCH_V4F
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+    select MCU_HAS_HW_FPU
+    select MCU_HAS_HW_RNG
+    select MCU_HAS_HW_CRC
+    select MCU_HAS_ETHERNET
+
+config CPU_ARCH_V5F
+    bool
+    select MCU_HAS_HW_SYS_TICK
+    select MCU_HAS_XW_OPCODE
+    select MCU_HAS_HW_FPU
+    select MCU_HAS_HW_RNG
+    select MCU_HAS_HW_CRC
+    select MCU_HAS_ETHERNET
+
+config MCU_HAS_HW_FPU
+    bool
+    default y
+
+config MCU_HAS_XW_OPCODE
+    bool
+
+config MCU_HAS_HW_SYS_TICK
+    bool
+
+config MCU_HAS_HW_DMA
+    bool
+    default y
+
+config MCU_HAS_HW_GPTM
+    bool
+    default y
+
+config MCU_HAS_HW_UART
+    bool
+    default y
+
+config MCU_HAS_HW_I2C
+    bool
+    default n
+
+config MCU_HAS_HW_SPI
+    bool
+    default n
+
+config MCU_HAS_HW_RTC
+    bool
+    default y
+
+config MCU_HAS_HW_WDT
+    bool
+    default n
+
+config MCU_HAS_HW_ADC
+    bool
+
+config MCU_HAS_HW_DAC
+    bool
+
+config MCU_HAS_HW_I2S
+    bool
+
+config MCU_HAS_HW_RNG
+    bool
+
+config MCU_HAS_HW_CRC
+    bool
+
+config MCU_HAS_ETHERNET
+    bool
+
+config MCU_HAS_BLE
+    bool
+
+config MCU_HAS_OPA
+    bool
+
+config MCU_HAS_CAN
+    bool
+
+config MCU_HAS_SDIO
+    bool
+
+config MCU_HAS_DVP
+    bool
+
+config MCU_HAS_FSMC
+    bool
+
+config MCU_HAS_USB_FS
+    bool
+
+config MCU_HAS_USB_HS
+    bool
+
+config PROJECT_NAME
+    string "Project Name"
+    default "OrayOS-Tiny"
+
+config RELEASE_VERSION
+    string "Release Version"
+    default "v0.1.0"
+    help
+      The version string for the release (e.g., v0.1.0).
+
+menu "Build Configuration"
+
+config TOOLCHAIN_ROOT
+    string "Toolchain Root Path"
+    default "./toolchain/Toolchain/RISC-V Embedded GCC"
+    help
+      Path to the RISC-V Embedded GCC toolchain root directory.
+
+config TOOLCHAIN_PREFIX
+    string "Toolchain Prefix"
+    default "riscv-none-embed-"
+    help
+      Prefix for the toolchain binaries (e.g., riscv-none-embed-).
+
+config HARD_FLOAT
+    bool "Hardware floating point"
+    depends on MCU_HAS_HW_FPU
+    default y
+
+config ENABLE_LTO
+    bool "Enable Link Time Optimization (LTO)"
+    default n
+    help
+      Enable Link Time Optimization to reduce firmware size.
+      May increase build time.
+
+config CUSTOM_CFLAGS
+    string "Extra C Flags"
+    default ""
+    help
+      Extra C compiler flags to append to CFLAGS.
+
+config CUSTOM_LDFLAGS
+    string "Extra Linker Flags"
+    default ""
+    help
+      Extra linker flags to append to LDFLAGS.
+
+endmenu
+
+menu "System Configuration"
+
+choice
+    prompt "CPU Clock Frequency"
+    default CPU_FREQ_96MHZ
+
+config CPU_FREQ_144MHZ
+    bool "144 MHz"
+
+config CPU_FREQ_120MHZ
+    bool "120 MHz"
+
+config CPU_FREQ_96MHZ
+    bool "96 MHz"
+
+config CPU_FREQ_72MHZ
+    bool "72 MHz"
+
+config CPU_FREQ_48MHZ
+    bool "48 MHz"
+
+endchoice
+
+config MCU_FLASH_SIZE
+    hex "Flash Size"
+    default 0x38000 if CPU_ARCH_V4B
+    default 0x80000 if CHIP_CH32V407VET6 || CHIP_CH32V407WEU6 || CHIP_CH32V407RET6 || CHIP_CH32V467VET6 || CHIP_CH32V467WEU6 || CHIP_CH32V467RET6
+    default 0x78000 if CPU_ARCH_V4C || CPU_ARCH_V4F || CHIP_CH32H416RDU6
+    default 0xF0000 if CPU_ARCH_V5F
+    default 0x38000
+
+config MCU_CODE_SIZE
+    hex "Flash code Size"
+    default 0x8000 if CHIP_CH32V203F6P6 || CHIP_CH32V203G6U6 || CHIP_CH32V203C6T6
+    default 0x10000 if CHIP_CH32V203F8P6 || CHIP_CH32V203F8U6 || CHIP_CH32V203G8R6 || CHIP_CH32V203K8T6 || CHIP_CH32V203C8T6 || CHIP_CH32V203C8U6
+    default 0x20000 if CHIP_CH32V203RBT6 || CHIP_CH32V208RBT6 || CHIP_CH32V208WBU6 || CHIP_CH32V208CBU6 || CHIP_CH32V208GBU6 || CHIP_CH32V305FBP6 || CHIP_CH32V305RBT6 || CHIP_CH32V305GBU6
+    default 0x20000 if CHIP_CH32V303RBT6 || CHIP_CH32V303CBT6 || CHIP_CH32V307FBP6
+    default 0x40000 if CHIP_CH32V205VCT6 || CHIP_CH32V205RCT6 || CHIP_CH32V205CCT6 || CHIP_CH32V307VCT6 || CHIP_CH32V307RCT6 || CHIP_CH32V307WCU6 || CHIP_CH32V303RCT6 || CHIP_CH32V303VCT6
+    default 0x80000 if CHIP_CH32V407VET6 || CHIP_CH32V407WEU6 || CHIP_CH32V407RET6 || CHIP_CH32V467VET6 || CHIP_CH32V467WEU6 || CHIP_CH32V467RET6
+    default 0x30000 if CHIP_CH32V307VCT6 || CHIP_CH32V307RCT6 || CHIP_CH32V307WCU6 || CHIP_CH32V307FBP6 || CHIP_CH32V317VCT6 || CHIP_CH32V317WCU6 || CHIP_CH32V317TCU6
+    default 0xF0000 if CPU_ARCH_V5F
+    default 0x10000
+
+config FLASH_ENHANCE_MODE
+    bool "Flash Enhance Mode"
+    help
+      Enable Flash Enhance Mode, This sets the Enhance Mode bit in the Flash Control Register (CTLR),
+      potentially improving flash access performance or enabling specific
+      flash operations.
+
+config MCU_SRAM_SIZE
+    hex "SRAM Size"
+    default 0x2800 if CHIP_CH32V203F6P6 || CHIP_CH32V203G6U6 || CHIP_CH32V203C6T6
+    default 0x5000 if CHIP_CH32V203F8P6 || CHIP_CH32V203F8U6 || CHIP_CH32V203G8R6 || CHIP_CH32V203K8T6 || CHIP_CH32V203C8T6 || CHIP_CH32V203C8U6 || CHIP_CH32V203RBT6
+    default 0x8000 if CHIP_CH32V205VCT6 || CHIP_CH32V205RCT6 || CHIP_CH32V205CCT6 || CHIP_CH32V305FBP6 || CHIP_CH32V305RBT6 || CHIP_CH32V305GBU6
+    default 0x10000 if CHIP_CH32V208RBT6 || CHIP_CH32V208WBU6 || CHIP_CH32V208CBU6 || CHIP_CH32V208GBU6 || CHIP_CH32V303CBT6 || CHIP_CH32V303RBT6 || CHIP_CH32V303RCT6 || CHIP_CH32V303VCT6
+    default 0x20000 if CHIP_CH32V307VCT6 || CHIP_CH32V307RCT6 || CHIP_CH32V307WCU6 || CHIP_CH32V307FBP6 || CHIP_CH32V317VCT6 || CHIP_CH32V317WCU6 || CHIP_CH32V317TCU6
+    default 0x32000 if CHIP_CH32V407VET6 || CHIP_CH32V407WEU6 || CHIP_CH32V407RET6 || CHIP_CH32V467VET6 || CHIP_CH32V467WEU6 || CHIP_CH32V467RET6
+    default 0x30000 if CHIP_CH32V317VCT6 || CHIP_CH32V317WCU6 || CHIP_CH32V317TCU6
+
+    default 0xE0000 if CPU_ARCH_V5F
+    default 0x10000
+
+config DEBUG
+    bool "Enable Debugging"
+    default n
+    help
+      Enable debug symbols and output.
+
+config LOG_LEVEL
+    int "Log Level (0-3)"
+    default 2
+    help
+      0: None, 1: Error, 2: Info, 3: Debug
+
+choice
+    prompt "Debug Print Interface"
+    default DEBUG_PRINT_UART if ENABLE_UART1
+    default DEBUG_PRINT_SDI
+
+config DEBUG_PRINT_UART
+    bool "UART (Requires ENABLE_UARTx)"
+    depends on DRIVER_UART
+    help
+      Use UART for printf output. Requires at least one UART instance to be enabled (usually UART1).
+
+config DEBUG_PRINT_SDI
+    bool "SDI (Single Wire Debug)"
+    help
+      Use SDI (Single Wire Debug) interface for printf output.
+      Requires a debugger (e.g., WCH-Link) to read the output.
+      WARNING: If debugger is not connected/reading, execution may block.
+
+config DEBUG_PRINT_NONE
+    bool "None"
+    help
+      Disable all printf output.
+
+endchoice
+
+choice
+    prompt "Select Debug UART Port"
+    depends on DEBUG_PRINT_UART
+    default DEBUG_USE_UART1 if ENABLE_UART1
+    default DEBUG_USE_UART2 if ENABLE_UART2
+
+config DEBUG_USE_UART1
+    bool "UART1"
+    depends on ENABLE_UART1
+
+config DEBUG_USE_UART2
+    bool "UART2"
+    depends on ENABLE_UART2
+
+config DEBUG_USE_UART3
+    bool "UART3"
+    depends on ENABLE_UART3
+
+config DEBUG_USE_UART4
+    bool "UART4"
+    depends on ENABLE_UART4
+
+endchoice
+
+endmenu
+
+menu "Date & Time"
+
+choice
+    prompt "Select Timezone"
+    default TIMEZONE_ASIA_SHANGHAI
+
+config TIMEZONE_UTC
+    bool "UTC"
+
+config TIMEZONE_ASIA_SHANGHAI
+    bool "Asia/Shanghai (UTC+8)"
+
+config TIMEZONE_CUSTOM
+    bool "Custom Offset"
+
+endchoice
+
+config TIMEZONE_HOUR
+    int "Timezone Hour Offset"
+    depends on TIMEZONE_CUSTOM
+    default 8
+    range -12 14
+    help
+      Set the timezone hour offset from UTC (e.g., 8 for UTC+8).
+
+config TIMEZONE_MIN
+    int "Timezone Minute Offset"
+    depends on TIMEZONE_CUSTOM
+    default 0
+    range 0 59
+    help
+      Set the timezone minute offset (usually 0).
+
+endmenu
+
+menu "TinyBoot Configuration"
+source "bootloader/Kconfig"
+endmenu
+
+menu "FreeRTOS Configuration"
+
+config FREERTOS_TYPE_TICK
+    bool
+    default y
+
+config FREERTOS_HZ
+    int "Tick Rate (Hz)"
+    default 1000
+    help
+      Set the FreeRTOS tick rate in Hz.
+      Higher values (e.g., 1000) reduce latency but increase overhead.
+      Lower values (e.g., 100) are more power efficient.
+
+config FREERTOS_USE_TRACE
+    bool "Enable FreeRTOS Trace & Stats"
+    default n
+    help
+      Enable trace facility and run time stats.
+      Needed for 'cpu' command. Disable to save space (~1-2KB).
+
+config FREERTOS_CHECK_STACK
+    bool "Enable Stack Overflow Check"
+    default n
+    help
+      Enable stack overflow checking (Level 2).
+      Disable for release builds to save space and performance.
+
+config FREERTOS_TOTAL_HEAP_SIZE
+    int "FreeRTOS Total Heap Size (KB)"
+    default 64
+    help
+      Total heap size for FreeRTOS in KB.
+
+config FREERTOS_USE_HW_STACK
+    bool "Enable FreeRTOS interrupt nesting and hardware stack (HPE)"
+    default n
+    help
+        Enable hardware stacking (high performance interrupt response) for FreeRTOS.
+        NOTE: This requires specific support in portASM.S and startup code.
+        If unsure, say N (safe default for standard FreeRTOS ports).
+
+config FREERTOS_COREDUMP
+    bool "Enable FreeRTOS Core Dump"
+    default n
+    help
+        Enable detailed Core Dump (Register & Stack) on HardFault/NMI.
+        Disable to save flash space if debugging is not required.
+
+config FREERTOS_LIBC_HEAP_WRAP
+    bool "Wrap libc malloc/free to FreeRTOS heap"
+    default y
+    help
+        Enable linker --wrap redirection for malloc/free/calloc/realloc and
+        _malloc_r/_free_r/_calloc_r/_realloc_r so libc allocation APIs use
+        FreeRTOS heap (pvPortMalloc/vPortFree).
+
+endmenu
+
+menu "NVRAM Configuration"
+    config PRODUCT_CONFIG
+        bool "Product Information Storage"
+        depends on DRIVER_FLASH || DRIVER_SPI_FLASH
+        default y
+        help
+            Enable product information storage in Flash (UUID, SN, etc), size 1KB.
+
+    config PRODUCT_CONFIG_OFFSET
+        hex "Product Storage in Flash offset"
+        depends on PRODUCT_CONFIG
+        default 0x77C00 if CPU_ARCH_V4F || CPU_ARCH_V4B
+        default 0x37C00 if CPU_ARCH_V4B
+        help
+            Set Product Storage in Flash offset.
+
+    config ENABLE_NVRAM
+        bool "Enable NVRAM"
+        depends on DRIVER_FLASH
+        default y
+
+    config NVRAM_USE_FLASHDB
+        bool "Enable FlashDB as NVRAM"
+        depends on ENABLE_NVRAM
+        default y
+
+    config NVRAM_SIZE
+        hex "NVRAM Size"
+        depends on NVRAM_USE_FLASHDB
+        default 0x4000
+
+    config NVRAM_OFFSET
+        hex  "Product Storage in Flash offset"
+        depends on NVRAM_USE_FLASHDB
+        default 0x73C00 if CPU_ARCH_V4F || CPU_ARCH_V4B
+        default 0x33C00 if CPU_ARCH_V4B
+        help
+            Set Product Storage in Flash offset,default size 4KB.
+
+    config FDB_USING_KVDB
+        bool "Enable KVDB"
+        default y
+        depends on NVRAM_USE_FLASHDB
+
+    config FDB_USING_TSDB
+        bool "Enable TSDB"
+        default n
+        depends on NVRAM_USE_FLASHDB
+
+    config FDB_USING_BLOB
+        bool "Enable BLOB"
+        default n
+        depends on NVRAM_USE_FLASHDB
+
+    config FDB_USING_FAL_MODE
+        bool "Use FAL Mode"
+        default n
+        depends on NVRAM_USE_FLASHDB
+
+    config SHELL_CMD_NVRAM
+        bool "Enable 'nvram' command"
+        depends on TINY_SHELL
+        default n
+endmenu
+
+menu "Drivers"
+# source "src/bsp/Kconfig"
+source "src/drivers/Kconfig"
+endmenu
+
+menu "Filesystem Support"
+source "src/filesystem/Kconfig"
+endmenu
+
+menu "Cryptographic Support"
+source "src/crypto/Kconfig"
+endmenu
+
+menu "Features"
+
+config FEATURE_TPM
+    bool "Enable TPM/Crypto Support"
+    default n
+    select CRYPTO_SM2
+    select CRYPTO_SM3
+    help
+      Enable SM2/SM3 cryptographic support.
+      Includes sm2.c, sm3.c, and tpm shell commands.
+      Disable to save significant flash space (~20KB+).
+
+config SHELL_TPM_TEST
+    bool "Enable TPM Test Command"
+    depends on TINY_SHELL && FEATURE_TPM
+    default y
+    help
+      Enable 'tpm test' subcommand for SM2 self-test.
+      Disable to save flash space (~2KB).
+
+config SMU_PROTOCOL
+    bool "Enable SMU Protocol"
+    default n
+
+if SMU_PROTOCOL
+config SMU_PROTOCOL_UART
+    bool "Enable SMU UART Support"
+    depends on SMU_PROTOCOL
+    default n
+
+config SMU_PROTOCOL_I2C
+    bool "Enable SMU I2C Support"
+    depends on SMU_PROTOCOL
+    default y
+
+config SMU_PROTOCOL_SPI
+    bool "Enable SMU SPI Support"
+    depends on SMU_PROTOCOL
+    default n
+endif
+
+config USE_ROUTER
+    bool "Enable Router Feature"
+    default n
+    help
+      Enable the built-in router functionality.
+      If unsure, leave it disabled.
+
+config USE_WAN
+    bool "Enable WAN Interface"
+    default n
+    help
+      Enable the Wide Area Network (WAN) interface for routing.
+      If unsure, leave it disabled.
+
+endmenu
+
+menu "Libraries"
+source "src/libs/Kconfig"
+endmenu
+
+menu "Network support"
+source "src/net/Kconfig"
+endmenu
+
+menu "Tiny Shell"
+source "src/shell/Kconfig"
+endmenu
+
+menu "Application"
+source "src/application/Kconfig"
+endmenu

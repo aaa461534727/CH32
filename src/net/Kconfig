@@ -1,0 +1,315 @@
+
+config LWIP_CORE
+    bool "Enable lwIP Network Stack"
+    depends on DRIVER_ETH
+    default y
+
+    menu "LwIP Protocol Options"
+        config LWIP_TCP
+            bool "Enable TCP Support"
+            default y
+
+        config LWIP_ALTCP
+            bool "Enable ALTCP Support"
+            depends on LWIP_TCP
+            default n
+
+        config LWIP_UDP
+            bool "Enable UDP Support"
+            default y
+
+        config LWIP_ICMP
+            bool "Enable ICMP Support"
+            default y
+
+        config LWIP_IGMP
+            bool "Enable IGMP Support"
+            default n
+    endmenu
+
+    menu "LwIP API Options"
+        config LWIP_NETCONN
+            bool "Enable Netconn API"
+            default y
+
+        config LWIP_SOCKET
+            bool "Enable Socket API"
+            depends on LWIP_NETCONN
+            default y
+    endmenu
+
+    menu "LwIP Memory Options"
+        config LWIP_MEM_SIZE
+            int "Heap Memory Size (bytes)"
+            default 4096
+
+        config LWIP_MEMP_NUM_PBUF
+            int "Number of PBUFs"
+            default 24
+
+        config LWIP_MEMP_NUM_UDP_PCB
+            int "Number of UDP PCBs"
+            depends on LWIP_UDP
+            default 6
+
+        config LWIP_MEMP_NUM_TCP_PCB
+            int "Number of TCP PCBs"
+            depends on LWIP_TCP
+            default 12
+
+        config LWIP_PBUF_POOL_SIZE
+            int "PBUF Pool Size"
+            default 8
+            help
+              Set to 16 if using Zero-Copy ETH to reduce starvation.
+    endmenu
+
+    menu "LwIP TCP Options"
+        depends on LWIP_TCP
+
+        config LWIP_TCP_MSS
+            int "TCP Maximum Segment Size"
+            default 1460
+
+        config LWIP_TCP_WND
+            int "TCP Window Size"
+            default 5840
+    endmenu
+
+    menu "LwIP Debugging Options"
+        config LWIP_STATS
+            bool "Enable Statistics"
+            default n
+
+        config LWIP_DEBUG
+            bool "Enable Debugging"
+            default n
+
+        config LWIP_TCPDUMP_SIMPLE
+            bool "Enable simple tcpdump (UART print)"
+            default n
+            help
+              Capture L2 frames on ethernetif RX/TX and print matched packets
+              to serial console in text + hex dump format.
+
+        if LWIP_TCPDUMP_SIMPLE
+            config LWIP_TCPDUMP_SNAPLEN_DEFAULT
+                int "Default tcpdump snaplen"
+                range 32 512
+                default 128
+                help
+                  Maximum number of bytes printed per matched packet.
+        endif
+    endmenu
+
+if LWIP_CORE
+
+    menu "LwIP Default Network Settings"
+        config LWIP_DEFAULT_DHCP_ENABLE
+            int "Default IPv4 DHCP Enable (0/1)"
+            range 0 1
+            default 1
+            help
+              Default value used when NVRAM has no net_dhcp key.
+
+        config LWIP_DEFAULT_IP
+            string "Default IPv4 Address"
+            default "192.168.1.10"
+            help
+              Default static IPv4 address when DHCP is disabled.
+
+        config LWIP_DEFAULT_NETMASK
+            string "Default IPv4 Netmask"
+            default "255.255.255.0"
+            help
+              Default IPv4 netmask when DHCP is disabled.
+
+        config LWIP_DEFAULT_GATEWAY
+            string "Default IPv4 Gateway"
+            default "192.168.1.1"
+            help
+              Default IPv4 gateway when DHCP is disabled.
+
+        config LWIP_DEFAULT_DNS1
+            string "Default DNS Server 1"
+            default "223.5.5.5"
+            help
+              Default primary DNS server.
+
+        config LWIP_DEFAULT_DNS2
+            string "Default DNS Server 2"
+            default "114.114.114.114"
+            help
+              Default secondary DNS server.
+
+        config LWIP_DEFAULT_HOSTNAME
+            string "Default Hostname"
+            default "OrayOS-Tiny"
+            help
+              Default hostname used when NVRAM has no hostname key.
+    endmenu
+
+    menu "LwIP IPv6 Options"
+        config LWIP_IPV6
+            bool "Enable IPv6 Support"
+            default n
+
+        config LWIP_LOWPAN6
+            bool "Enable lowpan6 Support"
+            depends on LWIP_IPV6
+            default n
+
+        config LWIP_LOWPAN6_BLE
+            bool "Enable lowpan6 BLE Support"
+            depends on LWIP_LOWPAN6
+            default n
+
+        config LWIP_IPV6_DHCP6
+            bool "Enable DHCPv6 Client"
+            depends on LWIP_IPV6
+            default n
+            help
+              Enable DHCPv6 client support.
+    endmenu
+
+    menu "LwIP Interface Options"
+        config LWIP_BRIDGE_IF
+            bool "Enable Bridge interface Support"
+            default n
+
+        config LWIP_VLAN
+            bool "Enable 802.1Q VLAN Support"
+            default n
+            help
+              Enable IEEE 802.1Q VLAN support in LwIP.
+              Allows filtering or tagging of VLAN frames via hooks.
+
+        config LWIP_ZEPIF_IF
+            bool "Enable ZEPIF Support"
+            default n
+
+        config LWIP_SLIP_IF
+            bool "Enable SLIP Support"
+            default n
+
+        config LWIP_PPP
+            bool "Enable PPP Support"
+            default n
+    endmenu
+
+    menu "LwIP Routing and NAT Options"
+        config LWIP_IP_FORWARD
+            bool "Enable IPv4 Packet Forwarding"
+            default n
+            help
+              Enable IPv4 forwarding path in lwIP.
+
+        config LWIP_IP_ROUTE
+            bool "Enable IPv4 Static Routing Table"
+            select LWIP_IP_FORWARD
+            default n
+            help
+              Enable custom IPv4 static route table and route hook.
+
+        config LWIP_IP6_ROUTE
+            bool "Enable IPv6 Static Routing Table"
+            depends on LWIP_IPV6
+            default n
+            help
+              Enable custom IPv6 static route table and route hook.
+
+        config LWIP_NAT
+            bool "Enable IPv4 NAT"
+            select LWIP_IP_FORWARD
+            default n
+            help
+              Enable IPv4 NAT (TCP/UDP/ICMP) based on NAT rules.
+    endmenu
+
+    menu "LwIP Security Options"
+        config LWIP_IPSEC
+            bool "Enable IPsec (ESP framework)"
+            depends on MBEDTLS && MBEDTLS_MD_C && MBEDTLS_AES_C
+            default n
+            help
+              Enable IPsec framework sources under src/net/ipsec,
+              including SPD/SAD management and ESP processing logic.
+
+        config LWIP_IKE
+            bool "Enable IKEv2 for IPsec"
+            depends on LWIP_IPSEC
+            depends on LWIP_SOCKET
+            depends on MBEDTLS_ECP_C
+            default n
+            help
+              Enable IKEv2 negotiation logic for dynamic SA setup.
+
+        config LWIP_IKE_CORE
+            bool "Build full IKEv2 core (requires full mbedTLS)"
+            depends on LWIP_IKE
+            depends on MBEDTLS_DHM_C
+            default n
+            help
+              Enable original IKE core implementation. Keep this disabled
+              when current mbedTLS profile does not provide DHM/3DES APIs.
+    endmenu
+
+    menu "LwIP Application Options"
+        config LWIP_HTTPD
+            bool "Enable HTTP Server"
+            default n
+
+        config LWIP_MQTT
+            bool "Enable MQTT Client"
+            default n
+
+        config LWIP_DHCP
+            bool "Enable DHCP Client"
+            default y
+
+        config LWIP_DNS
+            bool "Enable DNS Client"
+            default y
+
+        config LWIP_SNMP
+            bool "Enable SNMP Agent"
+            default n
+            help
+              Enable SNMP (Simple Network Management Protocol) agent support.
+
+        config LWIP_TFTP
+            bool "Enable TFTP Server"
+            default n
+            help
+              Enable TFTP (Trivial File Transfer Protocol) server support.
+
+        config LWIP_SNTP
+            bool "Enable SNTP/NTP Client"
+            depends on LWIP_DNS
+            default n
+            help
+              Enable SNTP (Simple Network Time Protocol) client for time sync.
+
+        if LWIP_SNTP
+            config SNTP_SERVER_DEFAULT
+                string "Default NTP Server"
+                default "ntp1.aliyun.com"
+                help
+                  Default NTP server address. Can be changed via Web interface.
+
+            config SNTP_SERVER2_DEFAULT
+                string "Default Second NTP Server"
+                default "cn.pool.ntp.org"
+                help
+                  Default second NTP server to use if not configured.
+        endif
+
+        config LWIP_NETBIOS
+            bool "Enable NetBIOS Name Service"
+            default n
+            help
+              Enable NetBIOS name service responder.
+    endmenu
+
+endif
+

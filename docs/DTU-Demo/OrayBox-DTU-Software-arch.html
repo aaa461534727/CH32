@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrayOS-Tiny 软件架构图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: sans-serif; }
+        .module-card { border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 16px; }
+        .os-core { background-color: #60a5fa; border: 2px solid #3b82f6; } /* 蓝色系突出 OS 核心 */
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="max-w-5xl mx-auto bg-white p-8 border-2 border-gray-300 shadow-xl relative">
+        <h1 class="text-2xl font-bold text-center mb-10 border-2 border-black py-2">
+            工业级DTU系统软件架构图
+        </h1>
+
+        <div class="grid grid-cols-12 gap-6">
+
+            <!-- 左侧：网络协议与连接组件 -->
+            <div class="col-span-4 space-y-6">
+                <!-- 基础网络协议栈 -->
+                <div class="module-card bg-green-100">
+                    <h3 class="font-bold border-b border-green-300 mb-2">网络协议栈 (LwIP)</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1">IPv4 / IPv6 双端支持</li>
+                        <li class="bg-white/50 p-1">TCP / UDP BSD API</li>
+                        <li class="bg-white/50 p-1">IP Route / NAT地址转换</li>
+                        <li class="bg-white/50 p-1">DHCP客户端 / 服务器</li>
+                        <li class="bg-white/50 p-1 font-semibold text-green-700">WireGuard / IPSec 虚拟专用网</li>
+                        <li class="bg-white/50 p-1 font-semibold text-red-700">贝锐蒲公英组网</li>
+                    </ul>
+                </div>
+
+                <!-- 通信驱动层 -->
+                <div class="module-card bg-cyan-100">
+                    <h3 class="font-bold border-b border-cyan-300 mb-2">设备驱动层(BSP)</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1">CherryUSB协议栈</li>
+                        <li class="bg-white/50 p-1">ETH PHY 驱动 (有线)</li>
+                        <li class="bg-white/50 p-1">USB Host (RNDIS/ECM) <span class="text-xs text-cyan-600 block">挂载 4G 模组(ML307)</span></li>
+                    </ul>
+                </div>
+
+                <!-- 应用与安全认证 -->
+                <div class="module-card bg-blue-100">
+                    <h3 class="font-bold border-b border-blue-300 mb-2">应用层接入协议</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1 flex justify-between items-center">
+                            <span>MQTT v3.1.1/v5.0</span>
+                            <span class="text-[10px] text-gray-500">云平台推送</span>
+                        </li>
+                        <li class="bg-white/50 p-1 flex justify-between items-center">
+                            <span>SNMP协议</span>
+                            <span class="text-[10px] text-gray-500">局域网管理</span>
+                        </li>
+                        <li class="bg-white/50 p-1 flex justify-between items-center">
+                            <span>Websocket协议</span>
+                            <span class="text-[10px] text-gray-500">全端网络支持</span>
+                        </li>
+                        <li class="bg-white/50 p-1 flex justify-between items-center">
+                            <span>Modbus TCP</span>
+                            <span class="text-[10px] text-gray-500">局域网规约</span>
+                        </li>
+                        <li class="bg-white/50 p-1 flex justify-between items-center">
+                         <span>NTP协议</span>
+                         <span class="text-[10px] text-gray-500">RTC网络同步</span>
+                        </li>
+                        <li class="bg-white/50 p-1">mbedTLS (HTTPS/安全信道)</li>
+                        <li class="bg-white/50 p-1">双网卡热备份管理与自愈调度</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 中部：OrayOS 核心特性 -->
+            <div class="col-span-4 flex flex-col justify-center items-center relative">
+                <div class="os-core w-full p-6 text-white rounded-lg text-center shadow-lg z-10">
+                    <h2 class="font-bold text-lg">实时操作系统 (RTOS)</h2>
+                    <p class="text-2xl font-black mt-2 tracking-wider">OrayOS-Tiny</p>
+                    <p class="text-xs text-blue-100 mt-1">基于 FreeRTOS 定制内核</p>
+                    <hr class="my-3 border-blue-400">
+                    <div class="text-left text-xs space-y-2 font-mono ml-4">
+                        <p>▶ 抢占式多任务优先级调度</p>
+                        <p>▶ 队列与信号量隔离机制 (防阻塞)</p>
+                        <p>▶ 任务级Watchdog(看门狗)容错复位</p>
+                        <p>▶ 动态内存堆管理 (Heap 监控)</p>
+                        <p>▶ 低硬件资源需求 (低至32KB + 128KB)</p>
+                        <p>▶ 高订制置可动态裁剪内核</p>
+                        <p class="text-red-400 font-bold">▶ 5秒闪电启动</p>
+                    </div>
+                </div>
+
+                <div class="absolute inset-0 flex items-center justify-center -z-0">
+                    <div class="w-full h-px border-dashed border-b-2 border-gray-400"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：边缘应用、总线及系统服务 -->
+            <div class="col-span-4 space-y-6">
+                
+                <!-- 业务引擎模块 -->
+                <div class="module-card bg-yellow-100">
+                    <h3 class="font-bold border-b border-yellow-300 mb-2">核心数据处理引擎</h3>
+                    <div class="space-y-3">
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md shadow-sm">
+                            <strong>NVRAM数据存储 + JSON解析器</strong>
+                            <p class="text-[10px] text-gray-600 mt-1">动态数据存储支持</p>
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md shadow-sm">
+                            <strong>通信透传守护进程</strong>
+                            <p class="text-[10px] text-gray-600 mt-1">RS485/232/CAN ↔ TCP/UDP 异步收发 FIFO 防丢包处理。</p>
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md shadow-sm">
+                            <strong>边缘 Modbus 网关 (RTU)</strong>
+                            <p class="text-[10px] text-gray-600 mt-1">自动下发轮询传感器，聚合 JSON 报文上报云端。</p>
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md shadow-sm">
+                            <strong>GPS/北斗 解析器</strong>
+                            <p class="text-[10px] text-gray-600 mt-1">采集 NMEA 0183 ($GNRMC) 实现定位追踪及精准授时。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工业外设与存储 -->
+                <div class="module-card bg-purple-100">
+                    <h3 class="font-bold border-b border-purple-300 mb-2">外设驱动与文件系统</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1 text-xs"><strong>VFS:</strong> 虚拟设备与文件系统抽象层</li>
+                        <li class="bg-white/50 p-1 text-xs"><strong>FatFS:</strong> 挂载 TF 卡 (断网日志与采集数据缓存追写)</li>
+                        <li class="bg-white/50 p-1 text-xs"><strong>LittleFS:</strong> 挂载 Flash (备份镜像与非易失配置跨扇区磨损均衡)</li>
+                        <li class="bg-white/50 p-1 text-xs"><strong>IO Engine:</strong> ADC/DI 周期轮询与 DO/AF 输出调控</li>
+                    </ul>
+                </div>
+
+                <!-- 系统交互与维护 -->
+                <div class="module-card bg-rose-100">
+                    <h3 class="font-bold border-b border-rose-300 mb-2">运维与交互组件</h3>
+                    <div class="space-y-2 mt-2">
+                        <div class="border border-rose-300 px-3 py-1.5 text-xs bg-white rounded shadow-sm flex items-center justify-between">
+                            <strong>命令终端(CLI) / Telnet终端</strong>
+                            <span class="text-gray-500 text-[10px]">在线命令调试</span>
+                        </div>
+                        <div class="border border-rose-300 px-3 py-1.5 text-xs bg-white rounded shadow-sm flex items-center justify-between">
+                            <strong>系统状态机</strong>
+                            <span class="text-gray-500 text-[10px]">LED 报警灯语与 Reset/User 按键识别</span>
+                        </div>
+                        <div class="border border-rose-300 px-3 py-1.5 text-xs bg-white rounded shadow-sm flex items-center justify-between">
+                            <strong>脚本语言</strong>
+                            <span class="text-gray-500 text-[10px]">Lua/Python脚本支持</span>
+                        </div>
+                        <div class="border border-rose-300 px-3 py-1.5 text-xs bg-white rounded shadow-sm flex items-center justify-between">
+                            <strong>动态调试</strong>
+                            <span class="text-gray-500 text-[10px]">iperf/backtrace支持</span>
+                        </div>
+                        <div class="border border-rose-300 px-3 py-1.5 text-xs bg-white rounded shadow-sm flex items-center justify-between">
+                            <strong>OTA管理器</strong>
+                            <span class="text-gray-500 text-[10px]">工厂一键镜像覆盖恢复与OTA远程更新</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-8 text-center text-gray-500 text-xs flex justify-around font-mono">
+            <span># 支持基于多款硬件 SKU 宏配置动态裁剪</span>
+            <span># 核心库严格解耦，确保采集、存储与推流多维多线程互不阻塞</span>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTU 系统架构图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: sans-serif; }
+        .module-card { border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 16px; }
+        .mcu-core { background-color: #ffb366; border: 2px solid #e67e22; }
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="max-w-5xl mx-auto bg-white p-8 border-2 border-gray-300 shadow-xl relative">
+        <h1 class="text-2xl font-bold text-center mb-10 border-2 border-black py-2">
+            工业级DTU硬件架构图
+        </h1>
+
+        <div class="grid grid-cols-12 gap-6">
+
+            <div class="col-span-4 space-y-6">
+                <div class="module-card bg-green-100">
+                    <h3 class="font-bold border-b border-green-300 mb-2">电源与时钟管理</h3>
+                    <ul class="text-sm space-y-1">
+                        <li>• 隔离型稳压电源</li>
+                        <li>• 宽电压输入保护</li>
+                    </ul>
+                    <div class="mt-4 p-2 bg-white border border-green-400 text-xs rounded">
+                        RTC (时钟) <br> VBAT (3V 备用电池)
+                    </div>
+                </div>
+
+                <div class="module-card bg-cyan-100">
+                    <h3 class="font-bold border-b border-cyan-300 mb-2">网络通讯</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1">以太网 10/100M PHY</li>
+                        <li class="bg-white/50 p-1">4G CAT1模块(ML307)</li>
+                        <li class="bg-white/50 p-1">GPS/北斗定位模块</li>
+                    </ul>
+                </div>
+
+                <div class="module-card bg-blue-100">
+                    <h3 class="font-bold border-b border-blue-300 mb-2">外部链路</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1">USB FS-OTG(Type-C)</li>
+                    </ul>
+                </div>
+
+                <!-- 调试与刷机接口 模块 -->
+                <div class="module-card bg-orange-100">
+                    <h3 class="font-bold border-b border-orange-300 mb-2">调试接口</h3>
+                    <ul class="text-sm space-y-2">
+                        <li class="bg-white/50 p-1 flex justify-between">
+                            <span>WCH-LinkE</span>
+                            <span class="text-xs text-orange-600 font-mono">SWD</span>
+                        </li>
+                        <li class="bg-white/50 p-1 flex justify-between">
+                            <span>调试串口</span>
+                            <span class="text-xs text-orange-600 font-mono">TX/RX</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-span-4 flex flex-col justify-center items-center relative">
+                <div class="mcu-core w-full p-6 rounded-lg text-center shadow-lg z-10">
+                    <h2 class="font-bold text-lg">微控制器 (MCU)</h2>
+                    <p class="text-xl font-black mt-2">CH32V317</p>
+                    <p class="text-xs mt-1">(QFN68 封装)</p>
+                    <hr class="my-3 border-orange-700">
+                    <div class="text-left text-xs space-y-1 font-mono">
+                        <p>144MHz RISC-V V4F</p>
+                        <p>480KB Flash + 192KB SRAM</p>
+                        <p>工作温度：-40℃～85℃(工业级)</p>
+                    </div>
+                </div>
+
+                <div class="absolute inset-0 flex items-center justify-center -z-0">
+                    <div class="w-full h-px bg-gray-400"></div>
+                </div>
+            </div>
+
+            <div class="col-span-4 space-y-6">
+                <!-- 工业IO 模块 -->
+                <div class="module-card bg-yellow-100">
+                    <h3 class="font-bold border-b border-yellow-300 mb-2">工业IO</h3>
+                    <div class="space-y-3">
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md text-center shadow-sm">
+                            <div class="mb-1"><strong>DO:</strong> 数字输出 (光耦隔离)</div>
+                            <div><strong>AF:</strong> 模拟输出 (磁隔离)</div>
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-full text-center shadow-sm">
+                            <strong>DI:</strong> 模拟输入 (ADC)
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-md text-center shadow-sm">
+                            <div class="mb-1">工业串口 (RS485)</div>
+                            <div>工业串口 (RS232)</div>
+                        </div>
+                        <div class="border border-yellow-500 p-2 text-xs bg-white rounded-full text-center shadow-sm">
+                            工业CAN 2.0 接口
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 外部存储 模块 -->
+                <div class="module-card bg-purple-100">
+                    <h3 class="font-bold border-b border-purple-300 mb-2">外部存储</h3>
+                    <ul class="text-sm space-y-1">
+                        <li>• TF卡/eMMC（SDIO 接口）</li>
+                        <li>• SPI Flash(日志/固件冗余备份)</li>
+                    </ul>
+                </div>
+
+                <!-- 人机交互与状态 模块 -->
+                <div class="module-card bg-rose-100">
+                    <h3 class="font-bold border-b border-rose-300 mb-2">人机交互与状态</h3>
+                    <div class="space-y-4 mt-2">
+                        <div class="border border-rose-300 p-2 text-xs bg-white rounded-md text-center shadow-sm">
+                            <div class="flex space-x-3 justify-center mb-1.5">
+                                <span class="w-3 h-3 bg-red-500 rounded-full shadow-inner"></span>
+                                <span class="w-3 h-3 bg-green-500 rounded-full shadow-inner"></span>
+                                <span class="w-3 h-3 bg-blue-500 rounded-full shadow-inner"></span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 font-medium">SYS / NET / ALARM 指示灯</p>
+                        </div>
+                        <div class="flex justify-around">
+                            <div class="bg-white border border-gray-200 text-center shadow-sm rounded px-4 py-1.5 font-bold text-sm text-gray-700 cursor-pointer hover:bg-red-50 transition-colors">Reset 按键</div>
+                            <div class="bg-white border border-gray-200 text-center shadow-sm rounded px-4 py-1.5 font-bold text-sm text-gray-700 cursor-pointer hover:bg-blue-50 transition-colors">用户按键</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8 text-center text-gray-500 text-xs italic">
+            * 典型应用场景：远程电力监控、环境监测终端、工业网关
+        </div>
+    </div>
+
+</body>
+</html>

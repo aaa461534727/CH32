@@ -1,0 +1,84 @@
+menu "Lua Scripting"
+
+config LIB_LUA
+	bool "Enable Lua 5.4"
+	default n
+	help
+	  Enable Lua 5.4.6 scripting engine.
+	  Note: Lua code is placed in the secondary Flash Bank (FLASH_NW)
+	  to save main flash space.
+
+if LIB_LUA
+
+config LUA_32BITS
+	bool "Use 32-bit Integers/Floats"
+	default y
+	help
+	  Use 32-bit integers and floats instead of 64-bit.
+	  Reduces memory usage and binary size.
+
+menu "Lua Libraries"
+
+config LUA_LIB_BASE
+	bool "Base Library"
+	default y
+	help
+	  Basic Lua functions (print, error, etc.)
+
+config LUA_LIB_PACKAGE
+	bool "Package Library"
+	default y
+	help
+	  Module loading (require)
+
+config LUA_LIB_COROUTINE
+	bool "Coroutine Library"
+	default y
+
+config LUA_LIB_TABLE
+	bool "Table Library"
+	default y
+
+config LUA_LIB_IO
+	bool "IO Library"
+	default y
+
+config LUA_LIB_OS
+	bool "OS Library"
+	default y
+
+config LUA_LIB_STRING
+	bool "String Library"
+	default y
+
+config LUA_LIB_MATH
+	bool "Math Library"
+	default y
+
+config LUA_LIB_UTF8
+	bool "UTF8 Library"
+	default y
+
+config LUA_LIB_DEBUG
+	bool "Debug Library"
+	default y
+
+config LUA_LIB_NET
+	bool "Network Library (BSD Sockets)"
+	default y
+	help
+	  Add network support keying LwIP sockets.
+	  Provides 'net' module.
+
+endmenu
+
+endif
+
+config LUA_SHELL
+	bool "Enable Lua Shell Command"
+	depends on LIB_LUA && TINY_SHELL
+	default y
+	help
+	  Enable 'lua' command in shell for REPL and script execution.
+
+endmenu
